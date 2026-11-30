@@ -1,0 +1,39 @@
+# SPEC-001-AEGIS-v6.0 – Enterprise Endpoint Security Platform
+
+## Background
+
+**Context & intent**
+
+* ClearGlassCorp AEGIS v6.0 is a PowerShell 5.1–based, admin-run endpoint security toolkit with interactive dashboard and enterprise deployment helpers.
+* Primary goals: real-time threat detection, integrated threat intelligence (AbuseIPDB, VirusTotal), ML-driven anomaly detection against a 7‑day behavioral baseline, automated (MFA-gated) response, and actionable forensics with cloud alerting (Slack).
+
+**What exists today (from the code you shared)**
+
+* **Operational modes**: Dashboard, Deploy (hardening), Hunt (scan window), Audit (12‑check posture score), Enterprise (AD OU push), Baseline (7 days), Restore (config).
+* **Security detections** (single-host, log + system telemetry):
+
+  * Brute-force login clustering by account+IP (4625)
+  * LSASS handle access (4656) → potential credential dumping
+  * Ransomware heuristics via recent file mutations (parallel jobs)
+  * Network beaconing via connection fan-out (Get‑NetTCPConnection)
+  * Privilege escalation (4672/4673 with sensitive privileges)
+  * Suspicious processes (temp paths, randomized names, low module count)
+  * Lateral movement (4624 type 3 surges)
+  * Registry persistence (4657 on Run/Services/Winlogon/AppInit)
+  * Optional **ML anomaly** against running process/net/CPU baselines
+* **Threat intel**: AbuseIPDB IP confidence; VirusTotal hash verdicts.
+* **Response**: optional auto-remediation (IP block, process kill, host isolation), with token prompt and forensic snapshot.
+* **Ops & hygiene**: log rotation/compression, config backup/restore (JSON), DPAPI-encrypted Slack webhook, mutex for thread-safety, XPath-based event retrieval, AD OU bulk copy + scheduled task, on-box incident JSON store.
+
+**Assumptions inferred**
+
+* Windows-only, domain-joined environment; PowerShell 5.1 baseline; local admin required; internet egress needed for TI/Slack; on-host storage under ProgramData; environment variables provide API keys.
+
+**Observed gaps/opportunities for an MVP productization**
+
+* **Agentization & service model**: convert from interactive script to signed Windows service/agent with installer, auto-update, and tamper protection.
+* **Centralization**: move incidents/baselines/metrics to a backend (API + datastore) for fleet view and correlation; add RBAC.
+* **Policy/config management**: externalize thresholds, modes, keys; environment- and OU-scoped policies; secrets vault integration.
+* **Event fidelity & EDR parity**: enrich log parsing, add kernel/process audit sources, ETW providers, and AMSI/script block ingestion; reduce FPs with allowlists.
+* **Performance & safety**: bounded CPU/IO while scanning, rate limits on TI queries, queueing/retry for alerts, robust error handling.
+* **Compliance**: code signing, audit trails, update/rollback, packaging (MSI), and secure defaults for “Burlington” hardening profile.

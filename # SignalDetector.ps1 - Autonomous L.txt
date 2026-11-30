@@ -1,0 +1,65 @@
+# SignalDetector.ps1 - Autonomous Lead Discovery and Verification
+param (
+    [string]$ApiKey = $env:APOLLO_API_KEY,
+    [string]$TargetLocation = "Ontario, Canada",
+    [int]$CompanySizeMax = 200
+)
+
+$StateFile = "./leads_state.json"
+$LoadedLeads = @()
+if (Test-Path $StateFile) { $LoadedLeads = Get-Content $StateFile | ConvertFrom-Json }
+
+Write-Output "[*] Fetching prospective targets in $TargetLocation..."
+
+# Step 1: Query B2B Data API for localized targets
+$Headers = @{ "Content-Type" = "application/json"; "Cache-Control" = "no-cache" }
+$Body = @{
+    api_key = $ApiKey
+    q_organization_locations = @($TargetLocation)
+    organization_num_employees_max = $CompanySizeMax
+    q_organization_keyword_tags = @("legal", "finance", "accounting", "healthcare")
+} | ConvertTo-Json
+
+$Response = Invoke-RestMethod -Uri "https://api.apollo.io/v1/organizations/search" -Method Post -Headers $Headers -Body $Body
+
+foreach ($Org in $Response.organizations) {
+    $Domain = $Org.primary_domain
+    if ([string]::IsNullOrEmpty($Domain)) { continue }
+
+    Write-Output "[?] Auditing MX Records for $Domain to confirm M365 usage..."
+    
+    # Step 2: Validate Microsoft 365 Presence via DNS
+    try {
+        $MxRecords = Resolve-DnsName -Name $Domain -Type MX -ErrorAction Stop
+        $IsM365 = $false
+        foreach ($Record in $MxRecords) {
+            if ($Record.Exchange -like "*mail.protection.outlook.com*") {
+                $IsM365 = $true
+                break
+            }
+        }
+
+        if ($IsM365) {
+            Write-Output "[+] Verified M365 Target: $Domain"
+            
+            # Prevent duplicates in state
+            if ($Org.id -notIn $LoadedLeads.id) {
+                $NewLead = [PSCustomObject]@{
+                    id          = $Org.id
+                    name        = $Org.name
+                    domain      = $Domain
+                    employees   = $Org.estimated_num_employees
+                    city        = $Org.city
+                    status      = "Discovered"
+                    timestamp   = (Get-Date).ToString("yyyy-MM-dd")
+                }
+                $LoadedLeads += $NewLead
+            }
+        }
+    } catch {
+        Write-Output "[-] Failed DNS lookup for $Domain"
+    }
+}
+
+$LoadedLeads | ConvertTo-Json -Depth 4 | Out-File $StateFile
+Write-Output "[*] Signal Detection cycle complete. State file updated."

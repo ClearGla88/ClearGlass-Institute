@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""
+Advanced Facial Recognition System
+Supports: Detection, Recognition, Verification, Live Capture, Training
+"""
+
+import os
+import sys
+import cv2
+import json
+import pickle
+import argparse
+import numpy as np
+from pathlib import Path
+from datetime import datetime
+from typing import List, Tuple, Dict, Optional
+
+# Try to import face_recognition (best option)
+try:
+    import face_recognition
+    HAS_FACE_RECOGNITION = True
+except ImportError:
+    HAS_FACE_RECOGNITION = False
+    print("Warning: face_recognition not installed. Install with: pip install face_recognition")
+
+# OpenCV is required
+try:
+    import cv2
+except ImportError:
+    print("Error: OpenCV not installed. Install with: pip install opencv-python")
+    sys.exit(1)
+
+# ============================================================================
+#  CONFIGURATION
+# ============================================================================
+
+class Config:
+    """Configuration settings"""
+    DATABASE_PATH = Path("FaceDatabase")
+    MODELS_PATH = Path("Models")
+    TEMP_PATH = Path("temp")
+    LOG_PATH = Path("logs")
+    
+    # Face detection parameters
+    SCALE_FACTOR = 1.1
+    MIN_NEIGHBORS = 5
+    MIN_FACE_SIZE = (30, 30)
+    
+    # Recognition parameters
+    TOLERANCE = 0.6  # Lower = stricter
+    MODEL = "hog"  # or "cnn" for GPU
+    
+    # Video capture
+    CAMERA_INDEX = 0
+    FRAME_WIDTH = 640
+    FRAME_HEIGHT = 480
+    
+    @classmethod
+    def initialize(cls):
+        """Create necessary directories"""
+        for path in [cls.DATABASE_PATH, cls.MODELS_PATH, cls.TEMP_PATH, cls.LOG_PATH]:
+            path.mkdir(parents=True, exist_ok=True)
+
+# ============================================================================
+#  UI HELPERS
+# ============================================================================
+
+class Colors:
+    """Terminal colors"""
+    HEADER = '\033[95m'
+    BLUE = '\033[94m'
+    CYAN = '\033[96m'
+    GREEN = '\033[92m'
+    YELLOW = '\033[93m'
+    RED = '\033[91m'
+    ENDC = '\033[0m'
+    BOLD = '\033[1m'
+
+def print_header(text: str):
+    """Print formatted header"""
+    print(f"\n{Colors.CYAN}{'='*60}{Colors.ENDC}")
+    print(f"{Colors.BOLD}{Colors.CYAN}{text.center(60)}{Colors.ENDC}")
+    print(f"{Colors.CYAN}{'='*60}{Colors.ENDC}\n")
+
+def print_success(text: str):
+    """Print success message"""
+    print(f"{Colors.GREEN}✓ {text}{Colors.ENDC}")
+
+def print_error(text: str):
+    """Print error message"""
+    print(f"{Colors.RED}✗ {text}{Colors.ENDC}")
+
+def print_info(text: str):
+    """Print info message"""
+    print(f"{Colors.BLUE}ℹ {text}{Colors.ENDC}")
+
+def print_warning(text: str):
+    """Print warning message"""
+    print(f"{Colors.YELLOW}⚠ {text}{Colors.ENDC}")
+
+# ============================================================================
+#  FACE DETECTOR (OpenCV Haar Cascades)
+# ============================================================================
+
+class HaarFaceDetector:
+    """Face detection using OpenCV Haar Cascades (no dependencies)"""
+    
+    def __init__(self):
+        # Load Haar Cascade
+        cascade_path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+        self.face_cascade = cv2.CascadeClassifier(cascade_path)
+        
+        if self.face_cascade.empty():
+            raise Exception("Failed to load Haar Cascade")
+    
+    def detect_faces(self, image_path: str) -> List[Tuple[int, int, int, int]]:
+        """
+        Detect faces in image
+        
+        Args:
+            image_path: Path to image file
+            
+        Returns:
+            List of face rectangles (x, y, w, h)
+        """
+        # Load image
+        image = cv2.imread(image_path)
+        if image is None:
+            raise Exception(f"Failed to load image: {image_path}")
+        
+        # Convert to grayscale
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        
+        # Detect faces
+        faces = self.face_cascade.detectMultiScale(
+            gray,
+            scaleFactor=Config.SCALE_FACTOR,
+            minNeighbors=Config.MIN_NEIGHBORS,
+            minSize=Config.MIN_FACE_SIZE
+        )
+        
+        return faces.tolist() if len(faces) > 0 else []
+    
+    def detect_faces_in_frame(self, frame: np.ndarray) -> List[Tuple[int, int, int, int]]:
+        """Detect faces in video frame"""
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        faces = self.face_cascade.detectMultiScale(
+            gray,
+            scaleFactor=Config.SCALE_FACTOR,
+            minNeighbors=Config.MIN_NEIGHBORS,
+            minSize=Config.MIN_FACE_SIZE
+        )
+        return faces.tolist() if len(faces) > 0 else []
+
+# ============================================================================
+#  FACE RECOGNIZER (face_recognition library)
+# ============================================================================
+
+class FaceRecognizer:
+    """Face recognition using face_recognition library"""
+    
+    def __init__(self):
+        if not HAS_FACE_RECOGNITION:
+            raise Exception("face_recognition library not installed")
+    
+    def detect_faces(self, image_path: str) -> Dict:
+        """
+        Detect and encode faces
+        
+        Returns:
+            {
+                'face_count': int,
+                'faces': [{'location': (top, right, bottom, left), 'encoding': []}]
+            }
+        """
+        image = face_recognition.load_image_file(image_path)
+        face_locations = face_recognition.face_locations(image, model=Config.MODEL)
+        face_encodings = face_recognition.face_encodings(image, face_locations)
+        
+        results = {
+            'face_count': len(face_locations),
+            'faces': []
+        }
+        
+        for location, encoding in zip(face_locations, face_encodings):
+            results['faces'].append({
+                'location': location,
+                'encoding': encoding
+            })
+        
+        return results
+    
+    def compare_faces(self, image1_path: str, image2_path: str) -> Dict:
+        """
+        Compare two faces
+        
+        Returns:
+            {
+                'match': bool,
+                'distance': float,
+                'confidence': float
+            }
+        """
+        # Load images
+        image1 = face_recognition.load_image_file(image1_path)
+        image2 = face_recognition.load_image_file(image2_path)
+        
+        # Get encodings
+        encoding1 = face_recognition.face_encodings(image1)[0]
+        encoding2 = face_recognition.face_encodings(image2)[0]
+        
+        # Compare
+        matches = face_recognition.compare_faces([encoding1], encoding2, tolerance=Config.TOLERANCE)
+        distance = face_recognition.face_distance([encoding1], encoding2)[0]
+        
+        return {
+            'match': bool(matches[0]),
+            'distance': float(distance),
+            'confidence': float(1 - distance)
+        }
+    
+    def identify_face(self, unknown_encoding: np.ndarray, known_encodings: List[np.ndarray], 
+                     names: List[str]) -> Optional[Tuple[str, float]]:
+        """
+        Identify a face from known encodings
+        
+        Returns:
+            (name, confidence) or None
+        """
+        if len(known_encodings) == 0:
+            return None
+        
+        # Compare with all known faces
+        matches = face_recognition.compare_faces(known_encodings, unknown_encoding, tolerance=Config.TOLERANCE)
+        distances = face_recognition.face_distance(known_encodings, unknown_encoding)
+        
+        if True in matches:
+            best_match_idx = np.argmin(distances)
+            if matches[best_match_idx]:
+                confidence = 1 - distances[best_match_idx]
+                return (names[best_match_idx], float(confidence))
+        
+        return None
+
+# ============================================================================
+#  FACE DATABASE
+# ============================================================================
+
+class FaceDatabase:
+    """Manage face database"""
+    
+    def __init__(self, db_path: Path = Config.DATABASE_PATH):
+        self.db_path = db_path
+        self.db_path.mkdir(parents=True, exist_ok=True)
+        self.index_file = self.db_path / "index.json"
+        self.encodings_file = self.db_path / "encodings.pkl"
+    
+    def add_person(self, name: str, image_path: str, encoding: np.ndarray):
+        """Add person to database"""
+        person_dir = self.db_path / name
+        person_dir.mkdir(exist_ok=True)
+        
+        # Copy image
+        import shutil
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        image_name = f"face_{timestamp}.jpg"
+        dest_path = person_dir / image_name
+        shutil.copy2(image_path, dest_path)
+        
+        # Save encoding
+        encoding_file = person_dir / f"{image_name}.npy"
+        np.save(encoding_file, encoding)
+        
+        # Update index
+        self._update_index(name, str(dest_path), str(encoding_file))
+        
+        print_success(f"Added {name} to database")
+    
+    def _update_index(self, name: str, image_path: str, encoding_path: str):
+        """Update database index"""
+        if self.index_file.exists():
+            with open(self.index_file, 'r') as f:
+                index = json.load(f)
+        else:
+            index = {}
+        
+        if name not in index:
+            index[name] = []
+        
+        index[name].append({
+            'image': image_path,
+            'encoding': encoding_path,
+            'timestamp': datetime.now().isoformat()
+        })
+        
+        with open(self.index_file, 'w') as f:
+            json.dump(index, f, indent=2)
+    
+    def load_database(self) -> Tuple[List[np.ndarray], List[str]]:
+        """
+        Load all face encodings
+        
+        Returns:
+            (encodings, names)
+        """
+        if not self.index_file.exists():
+            return [], []
+        
+        with open(self.index_file, 'r') as f:
+            index = json.load(f)
+        
+        encodings = []
+        names = []
+        
+        for name, entries in index.items():
+            for entry in entries:
+                encoding_path = entry['encoding']
+                if os.path.exists(encoding_path):
+                    encoding = np.load(encoding_path)
+                    encodings.append(encoding)
+                    names.append(name)
+        
+        return encodings, names
+    
+    def get_people(self) -> List[str]:
+        """Get list of people in database"""
+        if not self.index_file.exists():
+            return []
+        
+        with open(self.index_file, 'r') as f:
+            index = json.load(f)
+        
+        return list(index.keys())
+
+# ============================================================================
+#  VIDEO CAPTURE
+# ============================================================================
+
+class VideoCapture:
+    """Handle webcam capture"""
+    
+    def __init__(self, camera_index: int = Config.CAMERA_INDEX):
+        self.camera_index = camera_index
+        self.cap = None
+    
+    def start(self):
+        """Start video capture"""
+        self.cap = cv2.VideoCapture(self.camera_index)
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, Config.FRAME_WIDTH)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, Config.FRAME_HEIGHT)
+        
+        if not self.cap.isOpened():
+            raise Exception("Failed to open camera")
+    
+    def capture_image(self, output_path: str) -> bool:
+        """Capture single image"""
+        if self.cap is None:
+            self.start()
+        
+        ret, frame = self.cap.read()
+        if ret:
+            cv2.imwrite(output_path, frame)
+            return True
+        return False
+    
+    def live_recognition(self, recognizer: FaceRecognizer, database: FaceDatabase):
+        """Live face recognition from webcam"""
+        if self.cap is None:
+            self.start()
+        
+        # Load known faces
+        known_encodings, known_names = database.load_database()
+        
+        if len(known_encodings) == 0:
+            print_warning("No faces in database. Add faces first.")
+            return
+        
+        print_info("Starting live recognition. Press 'q' to quit, 's' to save frame.")
+        
+        detector = HaarFaceDetector()
+        
+        while True:
+            ret, frame = self.cap.read()
+            if not ret:
+                break
+            
+            # Detect faces (fast)
+            faces = detector.detect_faces_in_frame(frame)
+            
+            # Draw rectangles and try to identify
+            for (x, y, w, h) in faces:
+                # Draw rectangle
+                cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
+                
+                # Try to identify (slow, so do less frequently)
+                # Extract face region
+                face_image = frame[y:y+h, x:x+w]
+                
+                # Convert BGR to RGB
+                rgb_face = cv2.cvtColor(face_image, cv2.COLOR_BGR2RGB)
+                
+                # Get encoding
+                try:
+                    encodings = face_recognition.face_encodings(rgb_face)
+                    if len(encodings) > 0:
+                        result = recognizer.identify_face(encodings[0], known_encodings, known_names)
+                        if result:
+                            name, confidence = result
+                            label = f"{name} ({confidence:.2%})"
+                            cv2.putText(frame, label, (x, y-10), 
+                                      cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+                        else:
+                            cv2.putText(frame, "Unknown", (x, y-10),
+                                      cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
+                except:
+                    pass
+            
+            # Display
+            cv2.imshow('Face Recognition (q=quit, s=save)', frame)
+            
+            # Handle keys
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord('q'):
+                break
+            elif key == ord('s'):
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                output_path = str(Config.TEMP_PATH / f"capture_{timestamp}.jpg")
+                cv2.imwrite(output_path, frame)
+                print_success(f"Saved: {output_path}")
+        
+        self.stop()
+    
+    def stop(self):
+        """Stop video capture"""
+        if self.cap:
+            self.cap.release()
+            cv2.destroyAllWindows()
+    
+    def __del__(self):
+        self.stop()
+
+# ============================================================================
+#  COMMAND LINE INTERFACE
+# ============================================================================
+
+def main():
+    """Main entry point"""
+    parser = argparse.ArgumentParser(description="Advanced Facial Recognition System")
+    
+    parser.add_argument('mode', choices=['detect', 'recognize', 'compare', 'train', 'live', 'capture'],
+                       help='Operation mode')
+    parser.add_argument('-i', '--image', help='Input image path')
+    parser.add_argument('-i2', '--image2', help='Second image for comparison')
+    parser.add_argument('-n', '--name', help='Person name for training')
+    parser.add_argument('-o', '--output', help='Output path')
+    parser.add_argument('--method', choices=['haar', 'hog', 'cnn'], default='hog',
+                       help='Detection method')
+    
+    args = parser.parse_args()
+    
+    # Initialize
+    Config.initialize()
+    print_header("FACIAL RECOGNITION SYSTEM")
+    
+    try:
+        if args.mode == 'detect':
+            if not args.image:
+                print_error("Image path required")
+                return
+            
+            if HAS_FACE_RECOGNITION:
+                recognizer = FaceRecognizer()
+                results = recognizer.detect_faces(args.image)
+                print_success(f"Detected {results['face_count']} face(s)")
+                for i, face in enumerate(results['faces']):
+                    loc = face['location']
+                    print_info(f"Face {i+1}: Top={loc[0]}, Right={loc[1]}, Bottom={loc[2]}, Left={loc[3]}")
+            else:
+                detector = HaarFaceDetector()
+                faces = detector.detect_faces(args.image)
+                print_success(f"Detected {len(faces)} face(s)")
+                for i, (x, y, w, h) in enumerate(faces):
+                    print_info(f"Face {i+1}: X={x}, Y={y}, Width={w}, Height={h}")
+        
+        elif args.mode == 'compare':
+            if not args.image or not args.image2:
+                print_error("Two image paths required")
+                return
+            
+            recognizer = FaceRecognizer()
+            result = recognizer.compare_faces(args.image, args.image2)
+            
+            if result['match']:
+                print_success(f"MATCH! Confidence: {result['confidence']:.2%}")
+            else:
+                print_warning(f"NO MATCH. Distance: {result['distance']:.4f}")
+        
+        elif args.mode == 'train':
+            if not args.image or not args.name:
+                print_error("Image path and name required")
+                return
+            
+            recognizer = FaceRecognizer()
+            results = recognizer.detect_faces(args.image)
+            
+            if results['face_count'] == 0:
+                print_error("No face detected in image")
+                return
+            
+            database = FaceDatabase()
+            database.add_person(args.name, args.image, results['faces'][0]['encoding'])
+        
+        elif args.mode == 'recognize':
+            if not args.image:
+                print_error("Image path required")
+                return
+            
+            recognizer = FaceRecognizer()
+            database = FaceDatabase()
+            
+            # Load database
+            known_encodings, known_names = database.load_database()
+            
+            if len(known_encodings) == 0:
+                print_warning("Database is empty. Train faces first.")
+                return
+            
+            # Detect faces
+            results = recognizer.detect_faces(args.image)
+            
+            if results['face_count'] == 0:
+                print_error("No faces detected")
+                return
+            
+            # Identify each face
+            for i, face in enumerate(results['faces']):
+                result = recognizer.identify_face(face['encoding'], known_encodings, known_names)
+                if result:
+                    name, confidence = result
+                    print_success(f"Face {i+1}: {name} (Confidence: {confidence:.2%})")
+                else:
+                    print_warning(f"Face {i+1}: Unknown")
+        
+        elif args.mode == 'live':
+            if not HAS_FACE_RECOGNITION:
+                print_error("face_recognition library required for live recognition")
+                return
+            
+            recognizer = FaceRecognizer()
+            database = FaceDatabase()
+            video = VideoCapture()
+            
+            video.live_recognition(recognizer, database)
+        
+        elif args.mode == 'capture':
+            video = VideoCapture()
+            video.start()
+            
+            output_path = args.output or str(Config.TEMP_PATH / f"capture_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg")
+            
+            if video.capture_image(output_path):
+                print_success(f"Image saved: {output_path}")
+            else:
+                print_error("Failed to capture image")
+    
+    except Exception as e:
+        print_error(f"Error: {str(e)}")
+        import traceback
+        traceback.print_exc()
+
+if __name__ == "__main__":
+    main()

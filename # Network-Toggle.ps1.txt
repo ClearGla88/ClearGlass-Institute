@@ -1,0 +1,678 @@
+#Requires -RunAsAdministrator
+
+<#
+.SYNOPSIS
+    Advanced Internet Stability Monitor & Fixer
+.DESCRIPTION
+    Production-grade network diagnostics with intelligent adapter detection,
+    continuous monitoring, and automatic repair capabilities.
+.PARAMETER LogLevel
+    Minimum logging level: Info, Warn, Error, Success
+.PARAMETER Monitor
+    Enable continuous monitoring mode
+.PARAMETER Duration
+    Monitoring duration in seconds (default: 300)
+.PARAMETER AutoFix
+    Automatically apply fixes when issues detected
+.PARAMETER ExportReport
+    Export detailed report to desktop
+.EXAMPLE
+    .\NetworkStability.ps1
+    .\NetworkStability.ps1 -Monitor -Duration 600
+    .\NetworkStability.ps1 -AutoFix
+#>
+
+param(
+    [ValidateSet('Info', 'Warn', 'Error', 'Success')]
+    [string]$LogLevel = 'Info',
+    
+    [switch]$Monitor,
+    
+    [int]$Duration = 300,
+    
+    [switch]$AutoFix,
+    
+    [switch]$ExportReport
+)
+
+# Configuration
+$Script:TestHosts = @('1.1.1.1', '8.8.8.8', '208.67.222.222', 'cloudflare.com', 'google.com')
+$Script:LogFile = "$env:USERPROFILE\Desktop\NetworkStability_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
+$Script:MonitoringData = @()
+
+#region Core Functions
+function Write-Log {
+    param(
+        [string]$Message, 
+        [ValidateSet('INFO', 'WARN', 'ERROR', 'SUCCESS')]
+        [string]$Level = 'INFO'
+    )
+    
+    $levelPriority = @{INFO=0; WARN=1; ERROR=2; SUCCESS=0}
+    $configPriority = @{Info=0; Warn=1; Error=2; Success=0}
+    
+    if ($levelPriority[$Level] -lt $configPriority[$LogLevel]) { return }
+    
+    $color = @{INFO='Cyan'; WARN='Yellow'; ERROR='Red'; SUCCESS='Green'}[$Level]
+    $timestamp = Get-Date -Format 'HH:mm:ss'
+    $logMessage = "[$timestamp] [$Level] $Message"
+    
+    Write-Host $logMessage -ForegroundColor $color
+    
+    if ($Script:LogFile) {
+        Add-Content -Path $Script:LogFile -Value $logMessage -ErrorAction SilentlyContinue
+    }
+}
+
+function Get-PrimaryNetAdapters {
+    <#
+    .SYNOPSIS
+        Returns UP adapters owning default IPv4 routes (fastest first)
+    .DESCRIPTION
+        Intelligently selects primary network adapters by analyzing routing table.
+        Fallback to fastest UP adapters if no default route found.
+    #>
+    
+    Write-Log "Detecting primary network adapters..." INFO
+    
+    # Get adapters with default routes (most reliable method)
+    $defaultRoutes = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+                     Sort-Object RouteMetric, InterfaceMetric |
+                     Select-Object -First 3 -ExpandProperty InterfaceIndex -Unique
+
+    if ($defaultRoutes) {
+        $adapters = Get-NetAdapter -InterfaceIndex $defaultRoutes -ErrorAction SilentlyContinue |
+                    Where-Object Status -eq 'Up'
+        
+        if ($adapters) {
+            Write-Log "Found $($adapters.Count) active adapter(s) with default routes" SUCCESS
+            return $adapters
+        }
+    }
+    
+    # Fallback: Get fastest UP adapters
+    Write-Log "No default routes found, using fastest UP adapters" WARN
+    $adapters = Get-NetAdapter -ErrorAction SilentlyContinue |
+                Where-Object { $_.Status -eq 'Up' -and $_.Name -notmatch 'Bluetooth|Virtual|Loopback' } |
+                Sort-Object LinkSpeed -Descending |
+                Select-Object -First 2
+    
+    if ($adapters) {
+        Write-Log "Found $($adapters.Count) UP adapter(s)" SUCCESS
+        return $adapters
+    }
+    
+    Write-Log "No active network adapters found!" ERROR
+    return $null
+}
+
+function Test-InternetConnectivity {
+    <#
+    .SYNOPSIS
+        Tests connectivity with comprehensive latency and packet loss metrics
+    #>
+    
+    Write-Log "Testing connectivity to $($Script:TestHosts.Count) hosts..." INFO
+    
+    $results = foreach ($host in $Script:TestHosts) {
+        $pingCount = 4
+        $latencies = @()
+        
+        for ($i = 0; $i -lt $pingCount; $i++) {
+            try {
+                $ping = Test-Connection -ComputerName $host -Count 1 -ErrorAction Stop
+                if ($ping.ResponseTime) {
+                    $latencies += $ping.ResponseTime
+                }
+            }
+            catch {
+                # Ping failed - will count toward packet loss
+            }
+        }
+
+        $successes = $latencies.Count
+        $lossPct = [math]::Round((($pingCount - $successes) / $pingCount) * 100, 1)
+
+        $result = [PSCustomObject]@{
+            Host = $host
+            Status = if ($successes -gt 0) { 'Online' } else { 'Offline' }
+            PacketLoss = $lossPct
+            AvgLatency = if ($successes) { [math]::Round(($latencies | Measure-Object -Average).Average, 1) } else { $null }
+            MinLatency = if ($successes) { ($latencies | Measure-Object -Minimum).Minimum } else { $null }
+            MaxLatency = if ($successes) { ($latencies | Measure-Object -Maximum).Maximum } else { $null }
+            Jitter = if ($successes -gt 1) { [math]::Round((($latencies | Measure-Object -Maximum).Maximum - ($latencies | Measure-Object -Minimum).Minimum), 1) } else { $null }
+        }
+        
+        $statusMsg = if ($result.Status -eq 'Online') {
+            "✓ $($result.Host) - Avg: $($result.AvgLatency)ms, Loss: $($result.PacketLoss)%, Jitter: $($result.Jitter)ms"
+        } else {
+            "✗ $($result.Host) - OFFLINE (100% loss)"
+        }
+        
+        Write-Log $statusMsg $(if ($result.Status -eq 'Online') { 'SUCCESS' } else { 'ERROR' })
+        
+        $result
+    }
+    
+    return $results
+}
+
+function Test-DNSResolution {
+    <#
+    .SYNOPSIS
+        Tests DNS resolution speed and reliability
+    #>
+    
+    Write-Log "Testing DNS resolution..." INFO
+    
+    $testDomains = @('google.com', 'cloudflare.com', 'microsoft.com', 'github.com')
+    $results = @()
+    
+    foreach ($domain in $testDomains) {
+        try {
+            $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+            $resolution = Resolve-DnsName -Name $domain -ErrorAction Stop -NoHostsFile
+            $stopwatch.Stop()
+            
+            $result = [PSCustomObject]@{
+                Domain = $domain
+                Success = $true
+                ResolutionTime = $stopwatch.ElapsedMilliseconds
+                IPAddress = $resolution[0].IPAddress
+            }
+            
+            Write-Log "✓ $domain resolved in $($stopwatch.ElapsedMilliseconds)ms → $($resolution[0].IPAddress)" SUCCESS
+        }
+        catch {
+            $result = [PSCustomObject]@{
+                Domain = $domain
+                Success = $false
+                ResolutionTime = $null
+                IPAddress = $null
+            }
+            
+            Write-Log "✗ Failed to resolve $domain" ERROR
+        }
+        
+        $results += $result
+    }
+    
+    return $results
+}
+
+function Test-BandwidthSpeed {
+    <#
+    .SYNOPSIS
+        Tests download speed using multiple fallback sources
+    #>
+    
+    Write-Log "Testing download speed (multi-source fallback)..." INFO
+    
+    # Multiple test files with fallbacks
+    $testFiles = @(
+        @{URL='https://speed.hetzner.de/1MB.bin'; Size=1},
+        @{URL='https://ipv4.download.thinkbroadband.com/1MB.zip'; Size=1},
+        @{URL='http://speedtest.ftp.otenet.gr/files/test1Mb.db'; Size=1}
+    )
+    
+    foreach ($test in $testFiles) {
+        try {
+            $tempFile = "$env:TEMP\speedtest_$(Get-Date -Format 'HHmmss').tmp"
+            $startTime = [datetime]::UtcNow
+            
+            Invoke-WebRequest -Uri $test.URL -OutFile $tempFile -TimeoutSec 15 -ErrorAction Stop
+            
+            $duration = ([datetime]::UtcNow - $startTime).TotalSeconds
+            $fileSizeMB = (Get-Item $tempFile).Length / 1MB
+            $mbps = [math]::Round(($fileSizeMB * 8) / $duration, 1)
+            
+            Remove-Item $tempFile -Force -ErrorAction SilentlyContinue
+            
+            Write-Log "✓ Download speed: ~${mbps} Mbps ($([math]::Round($fileSizeMB, 1)) MB in $([math]::Round($duration, 1))s)" SUCCESS
+            return $mbps
+        }
+        catch {
+            Write-Log "Failed $($test.URL): $($_.Exception.Message.Split("`n")[0])" WARN
+            continue
+        }
+    }
+    
+    Write-Log "All speed tests failed - check firewall or internet connection" ERROR
+    return $null
+}
+
+function Get-NetworkAdapterDetails {
+    <#
+    .SYNOPSIS
+        Retrieves detailed information about active network adapters
+    #>
+    
+    Write-Log "Gathering network adapter details..." INFO
+    
+    $adapters = Get-PrimaryNetAdapters
+    
+    if (-not $adapters) {
+        Write-Log "No active adapters found" ERROR
+        return $null
+    }
+    
+    foreach ($adapter in $adapters) {
+        Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+        Write-Log "Adapter: $($adapter.Name)" INFO
+        Write-Log "  Status: $($adapter.Status)" SUCCESS
+        Write-Log "  Speed: $($adapter.LinkSpeed)" INFO
+        Write-Log "  MAC: $($adapter.MacAddress)" INFO
+        Write-Log "  Interface: $($adapter.InterfaceDescription)" INFO
+        
+        # Get IP configuration
+        $ipConfig = Get-NetIPConfiguration -InterfaceIndex $adapter.IfIndex -ErrorAction SilentlyContinue
+        if ($ipConfig) {
+            Write-Log "  IPv4: $($ipConfig.IPv4Address.IPAddress)" INFO
+            Write-Log "  Gateway: $($ipConfig.IPv4DefaultGateway.NextHop)" INFO
+            
+            $dnsServers = Get-DnsClientServerAddress -InterfaceIndex $adapter.IfIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue
+            if ($dnsServers.ServerAddresses) {
+                Write-Log "  DNS: $($dnsServers.ServerAddresses -join ', ')" INFO
+            }
+        }
+        
+        # Statistics
+        $stats = Get-NetAdapterStatistics -Name $adapter.Name -ErrorAction SilentlyContinue
+        if ($stats) {
+            Write-Log "  Received: $([math]::Round($stats.ReceivedBytes / 1GB, 2)) GB" INFO
+            Write-Log "  Sent: $([math]::Round($stats.SentBytes / 1GB, 2)) GB" INFO
+        }
+    }
+    
+    return $adapters
+}
+#endregion
+
+#region Repair Functions
+function Clear-DNSCache {
+    Write-Log "Clearing DNS cache..." INFO
+    try {
+        Clear-DnsClientCache -ErrorAction Stop
+        Write-Log "✓ DNS cache cleared" SUCCESS
+        return $true
+    }
+    catch {
+        Write-Log "✗ Failed to clear DNS cache: $_" ERROR
+        return $false
+    }
+}
+
+function Reset-NetworkAdapters {
+    Write-Log "Restarting primary network adapters..." WARN
+    
+    $adapters = Get-PrimaryNetAdapters
+    if (-not $adapters) {
+        Write-Log "No adapters to restart" ERROR
+        return $false
+    }
+    
+    $success = $true
+    foreach ($adapter in $adapters) {
+        try {
+            Write-Log "Restarting $($adapter.Name)..." INFO
+            Restart-NetAdapter -Name $adapter.Name -Confirm:$false -ErrorAction Stop
+            Start-Sleep -Milliseconds 500
+            Write-Log "✓ Restarted $($adapter.Name)" SUCCESS
+        }
+        catch {
+            Write-Log "✗ Failed to restart $($adapter.Name): $_" ERROR
+            $success = $false
+        }
+    }
+    
+    Start-Sleep -Seconds 3
+    return $success
+}
+
+function Set-OptimalDNS {
+    <#
+    .SYNOPSIS
+        Sets Cloudflare (1.1.1.1) and Google (8.8.8.8) as DNS servers
+    #>
+    
+    Write-Log "Setting optimal DNS servers (Cloudflare + Google)..." INFO
+    
+    $adapters = Get-PrimaryNetAdapters
+    if (-not $adapters) { return $false }
+    
+    $success = $true
+    foreach ($adapter in $adapters) {
+        try {
+            Set-DnsClientServerAddress -InterfaceIndex $adapter.IfIndex -AddressFamily IPv4 `
+                -ServerAddresses @('1.1.1.1', '8.8.8.8') -ErrorAction Stop
+            
+            Write-Log "✓ DNS set for $($adapter.Name): 1.1.1.1, 8.8.8.8" SUCCESS
+        }
+        catch {
+            Write-Log "✗ Failed to set DNS for $($adapter.Name): $_" ERROR
+            $success = $false
+        }
+    }
+    
+    return $success
+}
+
+function Optimize-NetworkSettings {
+    <#
+    .SYNOPSIS
+        Applies TCP/IP optimizations for better stability and performance
+    #>
+    
+    Write-Log "Applying TCP/IP optimizations..." INFO
+    
+    $settings = @{
+        autotuninglevel = 'normal'
+        rss = 'enabled'
+        ecncapability = 'disabled'
+        chimney = 'disabled'
+        timestamps = 'enabled'
+    }
+    
+    $success = $true
+    foreach ($key in $settings.Keys) {
+        try {
+            $output = netsh interface tcp set global $key=$($settings[$key]) 2>&1
+            if ($LASTEXITCODE -eq 0) {
+                Write-Log "✓ $key = $($settings[$key])" SUCCESS
+            } else {
+                Write-Log "✗ Failed to set $key" ERROR
+                $success = $false
+            }
+        }
+        catch {
+            Write-Log "✗ Error setting $key`: $_" ERROR
+            $success = $false
+        }
+    }
+    
+    return $success
+}
+
+function Reset-TCPIPStack {
+    Write-Log "Resetting TCP/IP stack (RESTART REQUIRED)..." WARN
+    
+    try {
+        netsh int ip reset 2>&1 | Out-Null
+        Write-Log "✓ TCP/IP stack reset scheduled" SUCCESS
+        
+        netsh winsock reset 2>&1 | Out-Null
+        Write-Log "✓ Winsock catalog reset scheduled" SUCCESS
+        
+        Write-Log "RESTART YOUR COMPUTER to complete the reset" WARN
+        return $true
+    }
+    catch {
+        Write-Log "✗ Failed to reset TCP/IP stack: $_" ERROR
+        return $false
+    }
+}
+
+function Invoke-ReleaseRenewIP {
+    Write-Log "Releasing and renewing IP address..." INFO
+    
+    try {
+        ipconfig /release | Out-Null
+        Start-Sleep -Seconds 2
+        ipconfig /renew | Out-Null
+        Write-Log "✓ IP address renewed" SUCCESS
+        return $true
+    }
+    catch {
+        Write-Log "✗ Failed to renew IP: $_" ERROR
+        return $false
+    }
+}
+#endregion
+
+#region Monitoring Functions
+function Start-ContinuousMonitoring {
+    param([int]$DurationSeconds)
+    
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    Write-Log "Starting continuous monitoring for $DurationSeconds seconds..." INFO
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    
+    $startTime = Get-Date
+    $endTime = $startTime.AddSeconds($DurationSeconds)
+    $testInterval = 5  # Test every 5 seconds
+    $testCount = 0
+    $failCount = 0
+    $latencies = @()
+    $disconnectionPeriods = @()
+    $lastStatus = $true
+    $disconnectionStart = $null
+    
+    Write-Host ""
+    Write-Host "Time       | Status     | Latency | Loss | Notes" -ForegroundColor Cyan
+    Write-Host "-----------|------------|---------|------|------------------" -ForegroundColor Cyan
+    
+    while ((Get-Date) -lt $endTime) {
+        $testTime = Get-Date
+        $testCount++
+        
+        try {
+            $ping = Test-Connection -ComputerName '8.8.8.8' -Count 1 -ErrorAction Stop
+            
+            if ($ping.ResponseTime) {
+                $latencies += $ping.ResponseTime
+                $avgLatency = [math]::Round(($latencies | Measure-Object -Average).Average, 1)
+                
+                $status = "✓ Connected"
+                $latencyDisplay = "$($ping.ResponseTime)ms"
+                $lossDisplay = "0%"
+                $notes = if ($ping.ResponseTime -gt 100) { "High latency!" } else { "" }
+                
+                Write-Host "$($testTime.ToString('HH:mm:ss')) | " -NoNewline -ForegroundColor Gray
+                Write-Host "$status" -NoNewline -ForegroundColor Green
+                Write-Host " | $latencyDisplay" -NoNewline -ForegroundColor $(if ($ping.ResponseTime -gt 100) { 'Yellow' } else { 'Green' })
+                Write-Host " | $lossDisplay" -NoNewline -ForegroundColor Green
+                Write-Host " | $notes" -ForegroundColor Yellow
+                
+                # Track disconnection end
+                if (-not $lastStatus -and $disconnectionStart) {
+                    $disconnectionDuration = ($testTime - $disconnectionStart).TotalSeconds
+                    $disconnectionPeriods += [PSCustomObject]@{
+                        Start = $disconnectionStart
+                        End = $testTime
+                        Duration = $disconnectionDuration
+                    }
+                    Write-Log "Connection restored after $([math]::Round($disconnectionDuration, 1))s outage" SUCCESS
+                    $disconnectionStart = $null
+                }
+                $lastStatus = $true
+            }
+        }
+        catch {
+            $failCount++
+            $status = "✗ OFFLINE"
+            $latencyDisplay = "N/A"
+            $lossDisplay = "100%"
+            $notes = "Connection lost!"
+            
+            Write-Host "$($testTime.ToString('HH:mm:ss')) | " -NoNewline -ForegroundColor Gray
+            Write-Host "$status" -NoNewline -ForegroundColor Red
+            Write-Host "  | $latencyDisplay  " -NoNewline -ForegroundColor Red
+            Write-Host " | $lossDisplay" -NoNewline -ForegroundColor Red
+            Write-Host " | $notes" -ForegroundColor Red
+            
+            # Track disconnection start
+            if ($lastStatus) {
+                $disconnectionStart = $testTime
+                Write-Log "Disconnection detected at $($testTime.ToString('HH:mm:ss'))" ERROR
+                
+                if ($AutoFix) {
+                    Write-Log "AutoFix enabled - attempting repair..." WARN
+                    Invoke-QuickFix
+                }
+            }
+            $lastStatus = $false
+        }
+        
+        Start-Sleep -Seconds $testInterval
+    }
+    
+    # Generate report
+    Write-Host ""
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    Write-Log "MONITORING REPORT" INFO
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    Write-Log "Duration: $([math]::Round(($endTime - $startTime).TotalMinutes, 1)) minutes" INFO
+    Write-Log "Total Tests: $testCount" INFO
+    Write-Log "Successful: $($testCount - $failCount)" SUCCESS
+    Write-Log "Failed: $failCount" $(if ($failCount -gt 0) { 'ERROR' } else { 'SUCCESS' })
+    
+    $successRate = [math]::Round((($testCount - $failCount) / $testCount) * 100, 2)
+    Write-Log "Success Rate: $successRate%" $(if ($successRate -lt 95) { 'WARN' } elseif ($successRate -lt 99) { 'INFO' } else { 'SUCCESS' })
+    
+    if ($latencies.Count -gt 0) {
+        $avgLatency = [math]::Round(($latencies | Measure-Object -Average).Average, 1)
+        $minLatency = ($latencies | Measure-Object -Minimum).Minimum
+        $maxLatency = ($latencies | Measure-Object -Maximum).Maximum
+        $jitter = $maxLatency - $minLatency
+        
+        Write-Log "Average Latency: $avgLatency ms" INFO
+        Write-Log "Latency Range: $minLatency - $maxLatency ms (Jitter: $jitter ms)" INFO
+    }
+    
+    if ($disconnectionPeriods.Count -gt 0) {
+        Write-Log "Disconnection Events: $($disconnectionPeriods.Count)" ERROR
+        foreach ($period in $disconnectionPeriods) {
+            Write-Log "  $($period.Start.ToString('HH:mm:ss')) - $($period.End.ToString('HH:mm:ss')) ($([math]::Round($period.Duration, 1))s)" ERROR
+        }
+    } else {
+        Write-Log "No disconnections detected" SUCCESS
+    }
+    
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    
+    return @{
+        TestCount = $testCount
+        FailCount = $failCount
+        SuccessRate = $successRate
+        AvgLatency = if ($latencies.Count) { $avgLatency } else { $null }
+        Disconnections = $disconnectionPeriods
+    }
+}
+#endregion
+
+#region Quick Actions
+function Invoke-QuickFix {
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" WARN
+    Write-Log "EXECUTING QUICK FIX" WARN
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" WARN
+    
+    Clear-DNSCache
+    Invoke-ReleaseRenewIP
+    Reset-NetworkAdapters
+    Set-OptimalDNS
+    
+    Write-Log "Quick fix complete. Testing connectivity..." INFO
+    Start-Sleep -Seconds 5
+    Test-InternetConnectivity | Out-Null
+}
+
+function Invoke-FullDiagnostic {
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    Write-Log "FULL DIAGNOSTIC REPORT" INFO
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    
+    $report = @{}
+    
+    Write-Host ""
+    $report.Adapters = Get-NetworkAdapterDetails
+    
+    Write-Host ""
+    $report.Connectivity = Test-InternetConnectivity
+    
+    Write-Host ""
+    $report.DNS = Test-DNSResolution
+    
+    Write-Host ""
+    $report.Speed = Test-BandwidthSpeed
+    
+    Write-Log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" INFO
+    Write-Log "Full diagnostic complete. Log saved to: $Script:LogFile" SUCCESS
+    
+    return $report
+}
+#endregion
+
+#region Main Execution
+# Parameter-driven execution
+if ($Monitor) {
+    $monitorResults = Start-ContinuousMonitoring -DurationSeconds $Duration
+    
+    if ($ExportReport) {
+        $reportPath = "$env:USERPROFILE\Desktop\MonitoringReport_$(Get-Date -Format 'yyyyMMdd_HHmmss').json"
+        $monitorResults | ConvertTo-Json -Depth 10 | Out-File $reportPath
+        Write-Log "Report exported to: $reportPath" SUCCESS
+    }
+}
+elseif ($AutoFix) {
+    Invoke-QuickFix
+}
+else {
+    # Interactive menu
+    do {
+        Write-Host ""
+        Write-Host "╔══════════════════════════════════════════════════╗" -ForegroundColor Cyan
+        Write-Host "║   Internet Stability Monitor & Fixer            ║" -ForegroundColor Cyan
+        Write-Host "╚══════════════════════════════════════════════════╝" -ForegroundColor Cyan
+        Write-Host ""
+        Write-Host "1. Quick Diagnostic Test" -ForegroundColor Yellow
+        Write-Host "2. Full Diagnostic Report" -ForegroundColor Yellow
+        Write-Host "3. Monitor Connection (5 minutes)" -ForegroundColor Yellow
+        Write-Host "4. Monitor Connection (Custom duration)" -ForegroundColor Yellow
+        Write-Host "5. Quick Fix (Reset + DNS)" -ForegroundColor Yellow
+        Write-Host "6. Advanced: Optimize TCP/IP Settings" -ForegroundColor Yellow
+        Write-Host "7. Advanced: Reset TCP/IP Stack (Requires Restart)" -ForegroundColor Yellow
+        Write-Host "8. Change DNS to Cloudflare/Google" -ForegroundColor Yellow
+        Write-Host "9. View Network Adapter Details" -ForegroundColor Yellow
+        Write-Host "0. Exit" -ForegroundColor Yellow
+        Write-Host ""
+        
+        $choice = Read-Host "Select an option (0-9)"
+        
+        switch ($choice) {
+            "1" { 
+                Test-InternetConnectivity | Out-Null
+                Test-DNSResolution | Out-Null
+            }
+            "2" { Invoke-FullDiagnostic | Out-Null }
+            "3" { Start-ContinuousMonitoring -DurationSeconds 300 | Out-Null }
+            "4" { 
+                $duration = Read-Host "Enter duration in seconds"
+                Start-ContinuousMonitoring -DurationSeconds ([int]$duration) | Out-Null
+            }
+            "5" { Invoke-QuickFix }
+            "6" { Optimize-NetworkSettings }
+            "7" { 
+                $confirm = Read-Host "This will require a restart. Continue? (Y/N)"
+                if ($confirm -eq 'Y') { Reset-TCPIPStack }
+            }
+            "8" { Set-OptimalDNS }
+            "9" { Get-NetworkAdapterDetails | Out-Null }
+            "0" { 
+                Write-Log "Exiting..." INFO
+                exit 
+            }
+            default { 
+                Write-Host "Invalid option. Please select 0-9." -ForegroundColor Red 
+            }
+        }
+        
+        if ($choice -ne "0") {
+            Write-Host ""
+            Read-Host "Press Enter to continue"
+        }
+        
+    } while ($choice -ne "0")
+}
+
+Write-Log "Log saved to: $Script:LogFile" SUCCESS
+#endregion
