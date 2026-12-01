@@ -1,0 +1,17 @@
+# Weekly version updates for the actions pinned in .github/workflows/.
+# Dependabot rewrites the commit SHA and the version comment together.
+# Security updates are separate: turn them on in the repository settings
+# (docs/REPOSITORY_SETTINGS.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
