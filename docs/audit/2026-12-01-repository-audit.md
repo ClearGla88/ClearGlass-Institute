@@ -1,6 +1,6 @@
 # Repository audit and transformation plan: ClearGlass-Institute
 
-Audit date: 2026-12-01. Repository: `ClearGla88/ClearGlass-Institute`, `main` at `aaafe3e`, plus pull request #2.
+Audit date: 2026-12-01. Repository: `ClearGla88/ClearGlass-Institute`, `main` at `aaafe3e` when the audit began. Pull request #2, merged during the audit, copied in the founding package (`main` is now `b7e1b78`). Pull request #3 adds everything else this audit describes.
 
 Labels used throughout:
 
@@ -17,24 +17,24 @@ Placeholders in the brief were filled from the repository itself: the Institute'
 
 - **Before pull request #2, this was not a nonprofit repository.** `main` held an empty README, an MIT licence in the founder's personal name, a C/C++ `.gitignore`, and ten `.txt` files uploaded on 2026-11-30. Nine of the ten are ClearGlass Inc. or personal working material; the tenth is a facial-recognition script. None is about ClearGlass Institute. (VERIFIED)
 - **The repository contradicted the Institute's own separation rules.** The draft conflict policy bars ClearGlass Inc. sales material, product promotion and lead collection (`package/04`, section 7). The uploads include a ClearGlass Inc. marketing plan, an "all rights reserved" ClearGlass Inc. script, and a script that harvests Ontario businesses as sales leads. Funders and regulators check separation first; the executive brief says so itself. (VERIFIED)
-- **The Institute's real work lived in the for-profit's repository.** The founding package, 28 files with a checker and 51 passing tests, sat in `ClearGla88/ClearGlass-Inc.`. Pull request #2 copies it here byte for byte, at the owner's direction. (VERIFIED)
-- **Security basics are half on.** Secret scanning and push protection are on. Private vulnerability reporting, code scanning, Dependabot security updates and branch rules are off, and GitHub Actions appears to be off, so CI cannot run yet. All of these are owner switches, listed in `docs/REPOSITORY_SETTINGS.md`. (VERIFIED, except Actions: INFERRED)
+- **The Institute's real work lived in the for-profit's repository.** The founding package, 28 files with a checker and 51 passing tests, sat in `ClearGla88/ClearGlass-Inc.`. Pull request #2, merged on 2026-12-01, copied it here byte for byte, at the owner's direction. (VERIFIED)
+- **Security basics are half on.** Secret scanning and push protection are on. Private vulnerability reporting, code scanning, Dependabot security updates and branch rules are off. All of these are owner switches, listed in `docs/REPOSITORY_SETTINGS.md`. CI works: all three jobs passed on pull request #3. (VERIFIED)
 - **No secrets were found.** A pattern scan of every file and all five commits on `main` found no credential-shaped strings. The founder's personal email address does appear in the author field of the web-interface commits. (VERIFIED)
-- **Score: 1/10 before pull request #2, about 5.5/10 once it merges, about 7.5/10 once the owner applies the settings and settles decisions D-01 to D-04.** The remaining gap is structural: one maintainer, a personal account shared with ClearGlass Inc., and an organization that does not exist yet.
+- **Score: 1/10 before pull request #2, about 5.5/10 once #3 merges, about 7.5/10 once the owner applies the settings and settles decisions D-01 to D-04.** The remaining gap is structural: one maintainer, a personal account shared with ClearGlass Inc., and an organization that does not exist yet.
 - **The one change that matters most is not code.** Keep this repository to Institute material only (D-02), and move it to an organization the Institute controls once it is incorporated (D-03).
 
 ## 2. Repository audit scorecard
 
-Scores are assessments, 0 to 10, against what a small, pre-incorporation nonprofit can reasonably maintain. "After #2" assumes pull request #2 is merged and no owner settings are changed.
+Scores are assessments, 0 to 10, against what a small, pre-incorporation nonprofit can reasonably maintain. "After #3" assumes pull requests #2 and #3 are merged and no owner settings are changed.
 
-| # | Dimension | Before #2 | After #2 | Main reason for the gap that remains |
+| # | Dimension | Before #2 | After #3 | Main reason for the gap that remains |
 |---|---|---|---|---|
 | 1 | First impression and mission clarity | 0 | 6 | Ten unrelated files at the root; description still reads " Analysis " |
 | 2 | Mission-to-product alignment | 1 | 5 | Uploads remain (D-02); no published education material yet |
 | 3 | Documentation architecture | 0 | 6 | No public-facing guide or FAQ yet; package docs are strong |
 | 4 | Developer onboarding | 0 | 7 | Three commands, no install, about one second to run the tests |
 | 5 | Codebase and architecture | n/a | 7 | Small, standard-library checker with tests; nothing else to run |
-| 6 | Security engineering | 3 | 5 | Private reporting, rulesets, code scanning and Actions are owner switches (8 once on) |
+| 6 | Security engineering | 3 | 5 | Private reporting, rulesets and code scanning are owner switches (8 once on) |
 | 7 | Privacy and data protection | 3 | 5 | Facial-recognition script still present; personal email in commit metadata |
 | 8 | Accessibility and inclusion | n/a | 6 | Automated scan only; no manual assistive-technology test; English only |
 | 9 | Community, governance and volunteers | 0 | 5 | One maintainer; conduct reports have no working channel until step 1 |
@@ -80,7 +80,7 @@ Each finding states how it was established.
 - Off: private vulnerability reporting, Dependabot security updates, non-provider secret patterns, validity checks.
 - Not configured: code scanning (Python detected).
 - None: branch protection or rulesets on `main`.
-- Actions: no run was created for pull request #2's commits, while pushes from the same session do start runs in ClearGlass-Inc. (INFERRED: Actions is off for this repository.)
+- Actions: on. CI ran on pull request #3 and all three jobs passed on GitHub's runners. It never ran for #2, which merged before the workflow was added. The Actions policy (which actions may run, and the default token's permissions) could not be read: the API path was refused.
 
 **The founding package, as copied** (local runs)
 
@@ -89,16 +89,17 @@ Each finding states how it was established.
 - `STATUS.md`: 0 of 10 formation conditions met; the Institute has not been incorporated; 64 `[CONFIRM]`, 61 `[LEGAL REVIEW]` and 51 `[DECISION REQUIRED]` tags open across the documents.
 - `site/index.html`: axe-core 4.10.2 in Chromium, WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices: 0 violations, 25 passes, 0 needing review. No horizontal scrolling at 360 px wide. This is an automated scan, not a conformance audit.
 
-**Pull request #2** (local runs)
+**Pull request #3**
 
-- `ci.yml` and `dependabot.yml`: zizmor 1.32.0, offline: no findings.
+- `ci.yml` and `dependabot.yml`: zizmor 1.32.0, offline: no findings (local run).
+- On GitHub: Institute kit (Python 3.11), Institute kit (Python 3.13) and Workflow security (zizmor) all passed.
 
 ## 4. Assumptions
 
 | # | Assumption | Why it is reasonable | How to confirm |
 |---|---|---|---|
 | A-01 | The founder is the only person with write access | Every commit is the founder's or an app's | Settings → Collaborators |
-| A-02 | GitHub Actions is off for this repository | No Actions check suite on #2; the same session's pushes trigger runs in ClearGlass-Inc. | Settings → Actions → General |
+| A-02 | The Actions policy may allow any action, and the default workflow token may have write access | The policy could not be read. CI does not depend on it, because `ci.yml` sets its own read-only permissions | Settings → Actions → General (step 2) |
 | A-03 | GitHub Pages is off | New repositories start with Pages off; the API call was refused | Settings → Pages |
 | A-04 | No one outside the founder relies on this repository yet | The API shows 0 forks, 0 stars, 0 watchers and no outside issues or pull requests; clones and views were not readable | Insights → Traffic |
 | A-05 | Volunteer capacity is one person, part time | Single committer; the package's board does not exist yet | Owner |
@@ -121,7 +122,7 @@ Only eight are supported by evidence.
 
 ### Top 20 gaps
 
-Ranked by mission impact first, then user or security risk, then urgency. "Status" is the state once #2 merges.
+Ranked by mission impact first, then user or security risk, then urgency. "Status" is the state once #3 merges.
 
 | # | Gap | Mission | Risk | Effort | Status |
 |---|---|---|---|---|---|
@@ -129,9 +130,9 @@ Ranked by mission impact first, then user or security risk, then urgency. "Statu
 | 2 | The Institute's own package lived in ClearGlass Inc.'s repository | High | Separation | Low | Fixed by #2; removal there is D-01 |
 | 3 | Code host is a personal account that also holds ClearGlass Inc. | High | Continuity, separation | Medium, after incorporation | Open: D-03 |
 | 4 | No private channel for security, privacy or conduct reports | Medium | Security, safety | Minutes | Owner step 1 |
-| 5 | CI cannot run (Actions apparently off) | Medium | Integrity | Minutes | Owner step 2 |
+| 5 | Actions policy unread: allowed actions and default token permissions unknown | Low | Supply chain | Minutes | Owner step 2 |
 | 6 | No branch rules; uploads go straight to `main` | Medium | Integrity | Minutes | Owner step 3 |
-| 7 | Empty README; description " Analysis " | High | Credibility | Low | README fixed by #2; description is step 6 |
+| 7 | Empty README; description " Analysis " | High | Credibility | Low | README fixed by #3; description is step 6 |
 | 8 | Facial-recognition script with no consent controls | High | Privacy, reputational | Low | Open: D-02 |
 | 9 | Network script resets Windows Firewall rules it cannot restore | Medium | Harm to anyone who runs it | Low | Warned in README; open: D-02 |
 | 10 | Lead-collection script for a commercial offer | High | Separation | Low | Open: D-02 |
@@ -141,8 +142,8 @@ Ranked by mission impact first, then user or security risk, then urgency. "Statu
 | 14 | Conduct reports have one recipient, who may be the subject | Medium | Safety | Low | Open: D-06 |
 | 15 | Dependabot alerts and code scanning off | Low | Supply chain | Minutes | Owner steps 4 and 5 |
 | 16 | Wiki and Projects on, outside review | Low | Integrity | Minutes | Owner step 7 |
-| 17 | No change log or release practice | Low | Traceability | Low | Fixed by #2 (`CHANGELOG.md`) |
-| 18 | No contributor, security, governance or support files; no templates | Medium | Friction | Low | Fixed by #2 |
+| 17 | No change log or release practice | Low | Traceability | Low | Fixed by #3 (`CHANGELOG.md`) |
+| 18 | No contributor, security, governance or support files; no templates | Medium | Friction | Low | Fixed by #3 |
 | 19 | Accessibility tested only by machine; English only | Medium | Exclusion | Medium | Phase 2; D-08 for French |
 | 20 | Two copies of the package until ClearGlass-Inc.'s is removed | Medium | Drift | Low | Open: D-01 |
 
@@ -171,10 +172,10 @@ P0: before anyone else is invited in. P1: within 45 days. P2: within 90 days.
 
 | ID | Item | Priority | Who | Status |
 |---|---|---|---|---|
-| B-01 | Copy the founding package here | P0 | Agent | Done in #2 |
-| B-02 | CI: `check`, tests and zizmor, least privilege, pinned actions | P0 | Agent | Done in #2; runs after step 2 |
-| B-03 | README, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, GOVERNANCE, SUPPORT, CODEOWNERS, templates, CHANGELOG | P0 | Agent | Done in #2 |
-| B-04 | Agent rules (`CLAUDE.md`) | P0 | Agent | Done in #2 |
+| B-01 | Copy the founding package here | P0 | Agent | Done in #2 (merged) |
+| B-02 | CI: `check`, tests and zizmor, least privilege, pinned actions | P0 | Agent | Done in #3; passing on GitHub |
+| B-03 | README, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, GOVERNANCE, SUPPORT, CODEOWNERS, templates, CHANGELOG | P0 | Agent | Done in #3 |
+| B-04 | Agent rules (`CLAUDE.md`) | P0 | Agent | Done in #3 |
 | B-05 | Owner settings, steps 1 to 3 (private reporting, Actions, ruleset) | P0 | Founder | Open |
 | B-06 | Decide the ten uploads (D-02) | P0 | Founder | Open; deferred by the owner on 2026-12-01 |
 | B-07 | Remove the package from ClearGlass-Inc. (D-01) | P0 | Founder, then agent | Open |
@@ -194,14 +195,14 @@ P0: before anyone else is invited in. P1: within 45 days. P2: within 90 days.
 
 ## 7. 90-day roadmap
 
-Day 0 is the day pull request #2 merges. The corporation's own 14-day formation plan (`package/09`) runs alongside; items that need the corporation say so.
+Day 0 is the day pull request #3 merges. The corporation's own 14-day formation plan (`package/09`) runs alongside; items that need the corporation say so.
 
 ### Phase 1, days 1 to 14: trust, safety and onboarding
 
 | Seq | Action | Why it matters | Owner | Effort | Depends on | Done when | Verified by | Risk if skipped |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Merge #2 | Gives the repository a purpose, gates and front door | Founder | 30 min review | None | Merged | `main` shows README and package | Repository stays off-mission |
-| 2 | Steps 1 to 3 in `REPOSITORY_SETTINGS.md` | Private reports, running CI, protected `main` | Founder | 20 min | 1 | All three CI jobs green and required | Settings pages; a test PR | Unreviewed changes reach `main` |
+| 1 | Merge #3 | Gives the repository its gates and front door; #2 already brought the package | Founder | 30 min review | None | Merged | `main` shows the README and CI workflow | Repository stays off-mission |
+| 2 | Steps 1 to 3 in `REPOSITORY_SETTINGS.md` | Private reports, a least-privilege Actions policy, protected `main` | Founder | 20 min | 1 | Private reporting on; the three CI jobs required on `main` | Settings pages; a test PR | Unreviewed changes reach `main` |
 | 3 | Decide D-02 and act | Ends the separation conflict | Founder | 15 min | None | `main` holds Institute material only | File list | Credibility with funders |
 | 4 | Remove the ClearGlass-Inc. copy (D-01) | One source of truth | Founder, agent | 30 min | 1 | ClearGlass-Inc. has no `clearglass-institute/` | ClearGlass-Inc. CI green | Drift |
 | 5 | Email privacy on the founder's GitHub account | Stops exposing a personal address in new commits | Founder | 5 min | None | New commits show a noreply address | `git log` | Personal data exposure |
@@ -231,21 +232,21 @@ Day 0 is the day pull request #2 merges. The corporation's own 14-day formation 
 
 | File | Purpose and audience | State | Maintained by | Review | Done when | Failure to avoid |
 |---|---|---|---|---|---|---|
-| `README.md` | Front door for everyone | Added in #2 | Maintainer | Each status change | A newcomer can say what this is, what is true today, and how to run the checks | Claiming the Institute exists or operates |
+| `README.md` | Front door for everyone | Added in #3 | Maintainer | Each status change | A newcomer can say what this is, what is true today, and how to run the checks | Claiming the Institute exists or operates |
 | `LICENSE` | Rights in the code | Unchanged (MIT, founder) | Founder | D-04 | Licence matches the counsel decision | Software licence silently covering documents |
-| `CONTRIBUTING.md` | Contributors | Added in #2 | Maintainer | Yearly | First-time contributor passes CI unaided | Inviting personal data or ClearGlass Inc. material |
-| `CODE_OF_CONDUCT.md` | Everyone | Added in #2 (Contributor Covenant 2.1) | Maintainer, later the board | Yearly | Private channel works (step 1); second recipient named | A conduct policy with no way to report |
-| `SECURITY.md` | Researchers | Added in #2 | Maintainer | Twice a year | Private reporting on | Promising response times or safe harbour without a decision |
-| `SUPPORT.md` | Users | Added in #2 | Maintainer | Yearly | Questions arrive through forms | Implying legal advice |
-| `GOVERNANCE.md` | Contributors, future board | Added in #2 | Founder, later the board | Each board change | Roles filled after incorporation | Merge treated as adoption |
-| `CHANGELOG.md` | Everyone | Added in #2 | Maintainer | Each change | Every change of how the repository works is listed | Silent settings changes |
-| `CLAUDE.md` | AI agents | Added in #2 | Maintainer | Each rule change | Agents keep the package's rules | Agents marking steps done |
-| `.github/CODEOWNERS` | GitHub | Added in #2 | Maintainer | Each maintainer change | Review requests reach a real person | Required code-owner review with one owner |
-| `.github/ISSUE_TEMPLATE/*` | Reporters | Added in #2: correction, bug, accessibility, proposal, question; private routes for security, privacy, conduct | Maintainer | Yearly | Labels exist (step 8) | Public forms that invite personal data |
-| `.github/pull_request_template.md` | Contributors, reviewers | Added in #2 | Maintainer | Yearly | Checklist used | Checklist ignored |
-| `.github/workflows/ci.yml` | GitHub Actions | Added in #2 | Maintainer | Each Dependabot update | Required on `main` | Unpinned actions, write tokens |
-| `.github/dependabot.yml` | Dependabot | Added in #2 | Maintainer | Weekly updates | Update PRs arrive | Updates merged without CI |
-| `docs/REPOSITORY_SETTINGS.md`, `docs/rulesets/protect-main.json` | Owner | Added in #2 | Maintainer | Quarterly | State table matches the settings | Stale state table |
+| `CONTRIBUTING.md` | Contributors | Added in #3 | Maintainer | Yearly | First-time contributor passes CI unaided | Inviting personal data or ClearGlass Inc. material |
+| `CODE_OF_CONDUCT.md` | Everyone | Added in #3 (Contributor Covenant 2.1) | Maintainer, later the board | Yearly | Private channel works (step 1); second recipient named | A conduct policy with no way to report |
+| `SECURITY.md` | Researchers | Added in #3 | Maintainer | Twice a year | Private reporting on | Promising response times or safe harbour without a decision |
+| `SUPPORT.md` | Users | Added in #3 | Maintainer | Yearly | Questions arrive through forms | Implying legal advice |
+| `GOVERNANCE.md` | Contributors, future board | Added in #3 | Founder, later the board | Each board change | Roles filled after incorporation | Merge treated as adoption |
+| `CHANGELOG.md` | Everyone | Added in #3 | Maintainer | Each change | Every change of how the repository works is listed | Silent settings changes |
+| `CLAUDE.md` | AI agents | Added in #3 | Maintainer | Each rule change | Agents keep the package's rules | Agents marking steps done |
+| `.github/CODEOWNERS` | GitHub | Added in #3 | Maintainer | Each maintainer change | Review requests reach a real person | Required code-owner review with one owner |
+| `.github/ISSUE_TEMPLATE/*` | Reporters | Added in #3: correction, bug, accessibility, proposal, question; private routes for security, privacy, conduct | Maintainer | Yearly | Labels exist (step 8) | Public forms that invite personal data |
+| `.github/pull_request_template.md` | Contributors, reviewers | Added in #3 | Maintainer | Yearly | Checklist used | Checklist ignored |
+| `.github/workflows/ci.yml` | GitHub Actions | Added in #3 | Maintainer | Each Dependabot update | Required on `main` | Unpinned actions, write tokens |
+| `.github/dependabot.yml` | Dependabot | Added in #3 | Maintainer | Weekly updates | Update PRs arrive | Updates merged without CI |
+| `docs/REPOSITORY_SETTINGS.md`, `docs/rulesets/protect-main.json` | Owner | Added in #3 | Maintainer | Quarterly | State table matches the settings | Stale state table |
 | `ARCHITECTURE.md`, `DEVELOPMENT.md` | Contributors | Not created. One checker and its tests are explained in the package README and CONTRIBUTING | | | | A document nobody maintains |
 | `DEPLOYMENT.md` | Maintainers | Not created. Nothing is deployed; the page goes live only on the Institute's own domain | Secretary | When the domain exists | Written with the domain | Deploying under ClearGlass Inc.'s domain |
 | `ACCESSIBILITY.md` | Readers | Phase 2 (B-11), after a manual test | Accessibility contact | Each page change | Manual results published | Claiming conformance from an automated scan |
@@ -255,27 +256,27 @@ Day 0 is the day pull request #2 merges. The corporation's own 14-day formation 
 
 ## 9. README draft
 
-Delivered as `README.md` in pull request #2.
+Delivered as `README.md` in pull request #3.
 
 ## 10. CONTRIBUTING.md draft
 
-Delivered as `CONTRIBUTING.md` in pull request #2.
+Delivered as `CONTRIBUTING.md` in pull request #3.
 
 ## 11. CODE_OF_CONDUCT.md draft
 
-Delivered as `CODE_OF_CONDUCT.md` in pull request #2: the Contributor Covenant 2.1, unchanged except for the reporting channel.
+Delivered as `CODE_OF_CONDUCT.md` in pull request #3: the Contributor Covenant 2.1, unchanged except for the reporting channel.
 
 ## 12. SECURITY.md draft
 
-Delivered as `SECURITY.md` in pull request #2.
+Delivered as `SECURITY.md` in pull request #3.
 
 ## 13. GOVERNANCE.md draft
 
-Delivered as `GOVERNANCE.md` in pull request #2.
+Delivered as `GOVERNANCE.md` in pull request #3.
 
 ## 14. Issue and pull-request templates
 
-Delivered in `.github/` in pull request #2. Security vulnerabilities, privacy concerns that involve personal information, and conduct reports deliberately have no public form: the issue chooser sends them to private channels. Deployment and volunteer-support forms were left out because nothing is deployed and there are no volunteers yet; the question form covers support.
+Delivered in `.github/` in pull request #3. Security vulnerabilities, privacy concerns that involve personal information, and conduct reports deliberately have no public form: the issue chooser sends them to private channels. Deployment and volunteer-support forms were left out because nothing is deployed and there are no volunteers yet; the question form covers support.
 
 ## 15. Security, privacy and supply-chain checklist
 
@@ -283,18 +284,19 @@ Delivered in `.github/` in pull request #2. Security vulnerabilities, privacy co
 
 - [x] Secret scanning and push protection on (verified)
 - [x] No exposed credentials found; nothing to rotate (verified by pattern scan)
-- [x] Actions pinned to full commit SHAs; read-only tokens; `persist-credentials: false` (#2)
-- [x] Workflow audit (zizmor) in CI (#2)
-- [x] Security policy with private reporting route (#2)
+- [x] Actions pinned to full commit SHAs; read-only tokens; `persist-credentials: false` (#3)
+- [x] Workflow audit (zizmor) in CI (#3)
+- [x] Security policy with private reporting route (#3)
 - [ ] Private vulnerability reporting on (owner, step 1)
-- [ ] Actions allowed, GitHub-made actions only, read-only default token (owner, step 2)
+- [x] CI passes on GitHub's runners (#3)
+- [ ] Actions restricted to GitHub-made actions, with a read-only default token (owner, step 2)
 - [ ] Ruleset on `main` requiring a pull request and the three CI checks (owner, step 3)
 - [ ] GitHub email privacy for the founder's account (owner)
 - [ ] Decide the facial-recognition and lead-collection scripts (D-02)
 
 **Recommended**
 
-- [x] Dependabot version updates for actions, 7-day cooldown (#2)
+- [x] Dependabot version updates for actions, 7-day cooldown (#3)
 - [ ] Dependabot alerts and security updates (owner, step 4)
 - [ ] Code scanning, CodeQL default setup (owner, step 5)
 - [ ] Wiki and Projects off (owner, step 7)
@@ -308,7 +310,7 @@ Delivered in `.github/` in pull request #2. Security vulnerabilities, privacy co
 
 **Privacy controls**
 
-- [x] The repository collects no personal data; contributors are told not to post any (#2)
+- [x] The repository collects no personal data; contributors are told not to post any (#3)
 - [x] The checker refuses email addresses, phone numbers and postal codes in evidence text
 - [ ] Data inventory, retention and deletion rules: belong to the Institute's privacy policy (`package/18`, 18.1), adopted by the board
 - [ ] No personal data in AI tools without the privacy officer's approval (`package/18`, 18.3, item 7)
@@ -325,7 +327,7 @@ Delivered in `.github/` in pull request #2. Security vulnerabilities, privacy co
 
 - [x] Automated scan of `site/index.html` with axe-core 4.10.2: 0 violations (verified)
 - [x] No horizontal scrolling at 360 px (verified)
-- [x] Issue form for accessibility barriers (#2)
+- [x] Issue form for accessibility barriers (#3)
 - [x] Plain language: the package favours short sentences and defined terms
 - [ ] Keyboard-only walk-through: order, visible focus, no traps
 - [ ] Screen reader pass: NVDA with Firefox, VoiceOver with Safari
@@ -337,9 +339,9 @@ Delivered in `.github/` in pull request #2. Security vulnerabilities, privacy co
 ## 17. Quality engineering checklist
 
 - [x] Unit and integration tests for the checker: 51, standard library (verified)
-- [x] Gate: `check` passes on every pull request (#2)
-- [x] Gate: tests on Python 3.11 and 3.13 (#2)
-- [x] Gate: workflow audit (#2)
+- [x] Gate: `check` passes on every pull request (#3)
+- [x] Gate: tests on Python 3.11 and 3.13 (#3)
+- [x] Gate: workflow audit (#3)
 - [ ] Gates required on `main` (owner, step 3)
 - [ ] Scheduled `check --strict` (B-13)
 - [ ] Accessibility check in CI for `site/`: add once the page changes more than rarely
@@ -349,7 +351,7 @@ Delivered in `.github/` in pull request #2. Security vulnerabilities, privacy co
 
 **Release** (there are no releases; `main` is the product)
 
-- [x] `CHANGELOG.md` records each change of how the repository works (#2)
+- [x] `CHANGELOG.md` records each change of how the repository works (#3)
 - [x] Every change arrives by pull request once the ruleset is on
 - [ ] Tag a dated release when the Institute adopts a set of documents, so the minute book can cite an exact version
 - [ ] Rollback: revert the merge commit through a pull request; never force-push `main`
@@ -388,7 +390,7 @@ Outputs, outcomes and impact are kept apart. This repository produces outputs. O
 
 | ID | Decision | Recommendation | Who | By when |
 |---|---|---|---|---|
-| D-01 | Remove the package and its three references from ClearGlass-Inc. | Yes, within 7 days of merging #2 | Founder | Phase 1 |
+| D-01 | Remove the package and its three references from ClearGlass-Inc. | Yes, within 7 days of 2026-12-01, when #2 merged | Founder | Phase 1 |
 | D-02 | The ten uploaded files: keep here, move to ClearGlass Inc. or private storage, or delete | Remove them from this repository; Git history keeps them. At the least, remove the lead-collection, facial-recognition and "all rights reserved" files. On 2026-12-01 the owner chose to leave them for now | Founder | Phase 1 |
 | D-03 | Transfer to a GitHub organization the Institute controls, with two owners | Yes, after incorporation | Board | Phase 3 |
 | D-04 | Licence for documents (CC BY 4.0 is proposed in `package/04`, section 9), and who holds copyright | Ask counsel together with the open questions in `package/13` | Founder, counsel | Phase 2 |
@@ -401,7 +403,7 @@ Outputs, outcomes and impact are kept apart. This repository produces outputs. O
 
 | # | Change | Repository | Depends on |
 |---|---|---|---|
-| 1 | Pull request #2: package, CI, trust files, audit | ClearGlass-Institute | None |
+| 1 | Pull request #2 (founding package, merged) and pull request #3 (CI, trust files, settings guide, audit) | ClearGlass-Institute | None |
 | 2 | Remove `clearglass-institute/` and its three references | ClearGlass-Inc. | #2 merged; D-01 |
 | 3 | Act on D-02 for the ten uploads | ClearGlass-Institute | D-02 |
 | 4 | Licence files for documents | ClearGlass-Institute | D-04 |

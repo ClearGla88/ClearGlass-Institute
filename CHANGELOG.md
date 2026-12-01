@@ -6,17 +6,17 @@ Changes to how this repository works: its contents, checks and settings. Changes
 
 ### Added
 
-- The ClearGlass Institute founding package in `clearglass-institute/`, copied byte for byte from `ClearGla88/ClearGlass-Inc.` at `9ff9e51`. Its README now describes its new home and the steps left in the move.
-- CI (`.github/workflows/ci.yml`): `institute_kit.py check` and 51 tests on Python 3.11 and 3.13, plus a zizmor audit of the workflows. Actions pinned to full commit SHAs, with read-only tokens.
-- Dependabot version updates for the pinned actions, weekly, with a 7-day cooldown.
-- `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `GOVERNANCE.md`, `SUPPORT.md`, `CLAUDE.md`, `CODEOWNERS`, issue forms and a pull request template.
-- `docs/REPOSITORY_SETTINGS.md` and `docs/rulesets/protect-main.json`: the settings only the owner can change, in order.
-- `docs/audit/2026-12-01-repository-audit.md`: audit, 90-day plan and open decisions.
+- The ClearGlass Institute founding package in `clearglass-institute/`, copied byte for byte from `ClearGla88/ClearGlass-Inc.` at `9ff9e51` (#2). Its README now describes its new home and the steps left in the move (#3).
+- CI (`.github/workflows/ci.yml`): `institute_kit.py check` and 51 tests on Python 3.11 and 3.13, plus a zizmor audit of the workflows. Actions pinned to full commit SHAs, with read-only tokens (#3).
+- Dependabot version updates for the pinned actions, weekly, with a 7-day cooldown (#3).
+- `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `GOVERNANCE.md`, `SUPPORT.md`, `CLAUDE.md`, `CODEOWNERS`, issue forms and a pull request template (#3).
+- `docs/REPOSITORY_SETTINGS.md` and `docs/rulesets/protect-main.json`: the settings only the owner can change, in order (#3).
+- `docs/audit/2026-12-01-repository-audit.md`: audit, 90-day plan and open decisions (#3).
 
 ### Changed
 
-- `README.md`, previously empty, now describes the Institute, what is true today, and how to run the checks.
-- `.gitignore` gains Python, editor and local-secret patterns; the original C/C++ entries stay.
+- `README.md`, previously empty, now describes the Institute, what is true today, and how to run the checks (#3).
+- `.gitignore` gains Python, editor and local-secret patterns; the original C/C++ entries stay (#3).
 
 ### Not changed
 

@@ -20,7 +20,7 @@ Read through the GitHub REST API during the audit.
 | Private vulnerability reporting | Off | `GET /private-vulnerability-reporting` |
 | Code scanning | Not configured (Python detected) | `GET /code-scanning/default-setup` |
 | Branch protection or rulesets on `main` | None | `GET /branches/main/protection` (404), `GET /rulesets` (empty) |
-| GitHub Actions | [INFERRED] Off for this repository. No Actions run was created for this pull request's commits, while pushes from the same session do start runs in ClearGlass-Inc. | `GET /commits/{sha}/check-suites` |
+| GitHub Actions | On: CI passed on pull request #3. Which actions may run, and the default token's permissions, could not be read | `GET /commits/{sha}/check-runs`; the policy path was refused |
 | Wiki and Projects | On | `GET /repos` |
 
 ## Steps, in order
@@ -32,9 +32,9 @@ SECURITY.md and the Code of Conduct both route private reports here. Until this 
 - Settings → the security section of the sidebar → **Private vulnerability reporting** → **Enable**.
 - Or: `gh api -X PUT repos/ClearGla88/ClearGlass-Institute/private-vulnerability-reporting`
 
-### 2. Allow GitHub Actions, read-only by default
+### 2. Restrict GitHub Actions to what CI needs
 
-CI cannot run until Actions is allowed. It uses only `actions/checkout` and `actions/setup-python`, both made by GitHub.
+Actions is on, and CI passes. CI uses only `actions/checkout` and `actions/setup-python`, both made by GitHub, so nothing else needs to be allowed. A read-only default token limits the damage any future workflow could do.
 
 - Settings → Actions → General → allow actions created by GitHub. Under **Workflow permissions**, choose read-only repository contents, and leave "Allow GitHub Actions to create and approve pull requests" off.
 - Or:
@@ -51,7 +51,7 @@ gh api -X PUT repos/ClearGla88/ClearGlass-Institute/actions/permissions/selected
 gh api -X PUT repos/ClearGla88/ClearGlass-Institute/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 ```
 
-Then re-run CI on this pull request and confirm all three jobs pass before step 3.
+CI must still pass on the next pull request after this change.
 
 ### 3. Protect `main` with a ruleset
 
@@ -79,7 +79,7 @@ gh api -X PUT repos/ClearGla88/ClearGlass-Institute/automated-security-fixes
 
 ### 5. Turn on code scanning (CodeQL default setup)
 
-Free for public repositories. It runs on GitHub Actions, so step 2 comes first.
+Free for public repositories. It runs on GitHub Actions.
 
 - Settings → the security section → **Code scanning** → CodeQL analysis → **Set up** → **Default** ([GitHub: configure code scanning](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configure-code-scanning)).
 - Or: `gh api -X PATCH repos/ClearGla88/ClearGlass-Institute/code-scanning/default-setup -f state=configured`
