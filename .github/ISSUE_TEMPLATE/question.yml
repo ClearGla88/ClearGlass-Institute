@@ -1,0 +1,15 @@
+name: Question
+description: Ask how the founding package, its checker or this repository works.
+title: "Question: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Answers come from one volunteer, when they can. This repository cannot give legal, tax or accounting advice.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
