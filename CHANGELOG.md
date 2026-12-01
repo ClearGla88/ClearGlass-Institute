@@ -6,6 +6,8 @@ Changes to how this repository works: its contents, checks and settings. Changes
 
 ### Added
 
+- `website/`: the Institute's public website (Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Lucide). Static export, not deployed. Status lines, disclaimers and the formation checklist are generated from `data/status.json`; `scripts/check_site.py` holds every page to the package's public-text rules in CI; `noindex` until the site is recorded as live.
+- CI job "Website (build and honesty check)", and Dependabot updates for the website's npm packages. The ruleset file now lists the new job as a required check.
 - The ClearGlass Institute founding package in `clearglass-institute/`, copied byte for byte from `ClearGla88/ClearGlass-Inc.` at `9ff9e51` (#2). Its README now describes its new home and the steps left in the move (#3).
 - CI (`.github/workflows/ci.yml`): `institute_kit.py check` and 51 tests on Python 3.11 and 3.13, plus a zizmor audit of the workflows. Actions pinned to full commit SHAs, with read-only tokens (#3).
 - Dependabot version updates for the pinned actions, weekly, with a 7-day cooldown (#3).

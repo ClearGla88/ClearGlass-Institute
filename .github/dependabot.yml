@@ -1,4 +1,5 @@
-# Weekly version updates for the actions pinned in .github/workflows/.
+# Weekly version updates for the actions pinned in .github/workflows/ and for
+# the website's npm packages, each held back 7 days after release.
 # Dependabot rewrites the commit SHA and the version comment together.
 # Security updates are separate: turn them on in the repository settings
 # (docs/REPOSITORY_SETTINGS.md).
@@ -15,3 +16,14 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: ci
+  - package-ecosystem: npm
+    directory: /website
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      website:
+        patterns: ["*"]
+    commit-message:
+      prefix: website

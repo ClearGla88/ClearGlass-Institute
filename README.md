@@ -11,6 +11,7 @@ This repository is in its earliest stage. It holds the plan for creating the org
 | Path | What it is |
 |---|---|
 | [`clearglass-institute/`](clearglass-institute/README.md) | The founding package: draft articles, by-laws, policies, board package, 14-day and 90-day plans, risk register, a source register for every legal rule cited, and a checker that stops the documents claiming more than has happened. Start with its README |
+| [`website/`](website/README.md) | The public website: Next.js static site whose every status statement comes from the formation record, with a build check that refuses unsupported claims. Not deployed |
 | [`docs/audit/2026-12-01-repository-audit.md`](docs/audit/2026-12-01-repository-audit.md) | Evidence-based audit of this repository, with a 90-day plan and the decisions still open |
 | [`docs/REPOSITORY_SETTINGS.md`](docs/REPOSITORY_SETTINGS.md) | Security settings only the owner can turn on, in order |
 | `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `SUPPORT.md` | How to report problems, contribute, behave, decide and get help |

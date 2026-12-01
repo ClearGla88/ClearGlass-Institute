@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/*
+ * ClearGlass Institute design system.
+ * Dark, quiet, glass. Every text colour below passes WCAG AA (4.5:1) on the
+ * page background and on glass panels; see docs/SITE_SPEC.md for the ratios.
+ */
+@theme {
+  --color-ink-950: #04060b;
+  --color-ink-900: #070b14;
+  --color-ink-850: #0b111e;
+  --color-ink-800: #101828;
+  --color-ink-700: #1a2438;
+
+  --color-text: #e8eef8;
+  --color-muted: #b2bfd2;
+  --color-subtle: #8d9bb1;
+
+  --color-signal-200: #cfe5ff;
+  --color-signal-300: #a3cdff;
+  --color-signal-400: #64abff;
+  --color-signal-500: #3a8dff;
+  --color-signal-600: #1f6fe6;
+
+  --color-aqua-300: #86e9f2;
+  --color-amber-300: #f6cf7d;
+  --color-violet-300: #cbbcff;
+  --color-slate-line: rgb(148 163 184 / 0.16);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-glass: 1.25rem;
+  --shadow-glow: 0 0 0 1px rgb(100 171 255 / 0.22), 0 18px 50px -20px rgb(58 141 255 / 0.45);
+
+  --animate-drift: drift 60s linear infinite;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-scan: scan 6s ease-in-out infinite;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-trace: trace 4s linear infinite;
+
+  @keyframes drift {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 64px 64px, 64px 64px; }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  @keyframes scan {
+    0%, 100% { transform: translateY(0); opacity: 0; }
+    10%, 90% { opacity: 0.55; }
+    50% { transform: translateY(220px); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -10px, 0); }
+  }
+  @keyframes trace {
+    to { stroke-dashoffset: -240; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-ink-950);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: rgb(58 141 255 / 0.35);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal-300);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(160deg, rgb(26 36 56 / 0.62), rgb(11 17 30 / 0.72));
+    border: 1px solid var(--color-slate-line);
+    border-radius: var(--radius-glass);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 20px 60px -30px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .glass-strong {
+    background: linear-gradient(160deg, rgb(26 36 56 / 0.85), rgb(7 11 20 / 0.9));
+    border: 1px solid rgb(100 171 255 / 0.22);
+    border-radius: var(--radius-glass);
+    box-shadow: var(--shadow-glow), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+  }
+  .lift {
+    transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    border-color: rgb(100 171 255 / 0.35);
+    box-shadow: var(--shadow-glow);
+  }
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .btn-primary {
+    background: var(--color-signal-400);
+    color: var(--color-ink-950);
+    box-shadow: 0 8px 30px -10px rgb(58 141 255 / 0.7);
+  }
+  .btn-primary:hover {
+    background: var(--color-signal-300);
+  }
+  .btn-secondary {
+    border: 1px solid rgb(100 171 255 / 0.45);
+    color: var(--color-signal-200);
+    background: rgb(58 141 255 / 0.08);
+  }
+  .btn-secondary:hover {
+    background: rgb(58 141 255 / 0.16);
+  }
+  .btn-tertiary {
+    color: var(--color-muted);
+    padding-inline: 0.5rem;
+  }
+  .btn-tertiary:hover {
+    color: var(--color-text);
+  }
+  .grid-backdrop {
+    background-image:
+      linear-gradient(rgb(148 163 184 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(148 163 184 / 0.07) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 75%);
+  }
+  .prose-site h2 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-text);
+  }
+  .prose-site p,
+  .prose-site li {
+    color: var(--color-muted);
+    line-height: 1.75;
+  }
+  .prose-site p + p {
+    margin-top: 1rem;
+  }
+  .prose-site ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .prose-site a {
+    color: var(--color-signal-300);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: var(--color-ink-800);
+  }
+}

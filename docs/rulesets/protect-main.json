@@ -29,7 +29,8 @@
         "required_status_checks": [
           { "context": "Institute kit (Python 3.11)" },
           { "context": "Institute kit (Python 3.13)" },
-          { "context": "Workflow security (zizmor)" }
+          { "context": "Workflow security (zizmor)" },
+          { "context": "Website (build and honesty check)" }
         ]
       }
     }
