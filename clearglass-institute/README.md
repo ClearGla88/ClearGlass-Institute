@@ -42,7 +42,7 @@ python3 clearglass-institute/tools/institute_kit.py status     # the ten conditi
 python3 clearglass-institute/tools/institute_kit.py check      # fails on any unsupported claim or stale file
 python3 clearglass-institute/tools/institute_kit.py render     # regenerate notices, STATUS.md, LEGAL_VERIFICATION.md, page blocks
 python3 clearglass-institute/tools/institute_kit.py calendar --incorporated 2027-01-15 --fye 12-31
-python3 -m pytest clearglass-institute/tests -q
+python3 -m unittest discover -s clearglass-institute/tests   # standard library only; pytest also works
 ```
 
 **When a step is done:** set it to `"met": true` in `data/status.json` with the date and a short pointer to where the evidence is kept (for example "minute book, tab 3"). Update `as_of`. Run `render`, then `check`, then commit.
@@ -63,7 +63,7 @@ python3 -m pytest clearglass-institute/tests -q
 - Evidence text cannot contain an email address, phone number or postal code.
 - `check` warns when a rule was last checked more than 180 days ago. `check --strict` turns warnings into failures.
 
-The tests run in the repository's Baseline CI, so a change that breaks any of this fails the build.
+`check` and the tests run in this repository's CI (`.github/workflows/ci.yml`), so a change that breaks any of this fails the build.
 
 ## What the statute read changed
 
@@ -83,16 +83,18 @@ The first version of this folder was drafted from search extracts. The Ontario A
 
 This repository is public. Signed documents, directors' names and addresses, bank details and CRA letters never go in it. Record that a document exists and where it is kept, nothing more.
 
-## Why this sits in the ClearGlass Inc. repository, and moving out
+## Where this folder lives, and what is left of the move
 
-The plan says the Institute's code host and domain must be separate from ClearGlass Inc. They are not yet: no separate organization exists. This folder is written to be lifted out whole. It imports nothing from the rest of the repository and nothing else imports it.
+This folder was copied byte for byte from `ClearGla88/ClearGlass-Inc.` (`clearglass-institute/`, commit `9ff9e51`) on 2026-12-01. Since then, only this section, the test command and the CI note above have changed. It imports nothing from outside this folder, and nothing outside it imports it.
 
-Two consequences until it moves:
+The plan says the Institute's code host and domain must be separate from ClearGlass Inc. This repository is a step toward that, not the end of it: it sits in the same personal GitHub account as ClearGlass Inc.'s repository. `milestones.separate_domain_and_code_host` therefore stays unmet.
 
-- The repository's Pages build publishes this folder, including the draft page, under the ClearGlass Inc. domain. The page is marked `noindex`, says the Institute is proposed and has not been incorporated, and nothing links to it.
-- `public_site.live` stays false. The checker will not accept a ClearGlass Inc. address as the Institute's site.
+What is left, in order:
 
-To move: create the Institute's own organization and repository, copy this folder to its root, add a workflow that runs `check` and `pytest`, point the Institute's domain at `site/`, remove the folder and its three references from this repository (`pyproject.toml` test path, `README.md` status table, `CLAUDE.md` note), and record `milestones.separate_domain_and_code_host`.
+1. [DECISION REQUIRED] Remove the copy from ClearGlass-Inc., with its three references there (`pyproject.toml` test path, `README.md` status table, `CLAUDE.md` note). Until that happens, the ClearGlass-Inc. copy is authoritative: make changes there first and copy them here. Its Pages build also keeps publishing the draft page under the ClearGlass Inc. domain until then.
+2. [DECISION REQUIRED] Transfer this repository to a GitHub organization the Institute controls, once it is incorporated and has a board.
+3. Point the Institute's own domain at `site/`. `public_site.live` stays false until then, and the checker will not accept a ClearGlass Inc. address as the Institute's site. Whether GitHub Pages is turned on for this repository could not be read when the folder moved; the page is marked `noindex` either way.
+4. Record `milestones.separate_domain_and_code_host`, with where the evidence is kept.
 
 ## Not legal advice
 

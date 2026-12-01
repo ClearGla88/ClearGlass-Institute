@@ -1,0 +1,5 @@
+# Code owners are asked to review every pull request that touches their paths.
+# Today there is one maintainer. Do not make code-owner review a required
+# rule until a second maintainer exists: no one can approve their own pull
+# request. See GOVERNANCE.md and docs/REPOSITORY_SETTINGS.md.
+* @ClearGla88

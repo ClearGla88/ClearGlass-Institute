@@ -1,0 +1,24 @@
+name: Accessibility barrier
+description: Something in a document or the draft page is hard or impossible to use.
+title: "Accessibility: "
+labels: ["accessibility"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Page or document
+      placeholder: clearglass-institute/site/index.html
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What gets in the way
+      description: For example, a button you cannot reach by keyboard, text a screen reader skips, or contrast too low to read.
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: Browser and assistive technology, if any
+      placeholder: Firefox with NVDA; Safari with VoiceOver; keyboard only
