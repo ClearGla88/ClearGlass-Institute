@@ -1,0 +1,35 @@
+Privacy policy
+
+Status — Draft
+Resource type — Template
+Topics — Privacy, Nonprofit Operations
+Source — clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md#181-privacy-policy
+
+Collect only what a stated purpose needs, use it only for that purpose, never share it with ClearGlass Inc., delete it on a schedule.
+
+Public working material. Draft text and uncompleted decisions retain their original status.
+This reference is displayed as plain text and does not execute source code.
+
+---
+
+## 18.1 Privacy policy
+
+**Adopted by the board on [DATE], resolution [NUMBER].**
+
+1. **Scope.** This policy covers personal information about any identifiable individual that the Institute collects, uses, discloses or keeps. That includes workshop attendees, supporters, donors, volunteers, contractors, staff and directors.
+2. **Which law applies.** [LEGAL REVIEW] Which privacy statute governs each of the Institute's activities is open (doc 13, C6). The federal private-sector law reaches personal information handled in commercial activity, and non-profit status does not settle the question [L-51]. This policy applies whether or not a statute does.
+3. **Accountability.** The Secretary is the privacy officer. Questions and complaints go to the Secretary, or to the Chair where the complaint is about the Secretary.
+4. **Purpose first.** Before collecting anything, the Institute writes down why it needs it. Information is used only for that purpose, unless the person agrees to another one.
+5. **Collect the minimum.** Ask only for what the stated purpose needs. Workshop sign-in uses first name and organization type, not full contact details, unless the person asks for follow-up.
+6. **Consent.** Information is collected with the person's knowledge and consent. Consent to receive messages is recorded separately from attendance, with the date and the wording shown [L-48].
+7. **No sharing with ClearGlass Inc.** No personal information held by the Institute is given to ClearGlass Inc., or used to contact anyone for ClearGlass Inc.'s business, under any arrangement. This includes attendee lists, supporter lists and enquiries.
+8. **No sale or rental.** The Institute does not sell, rent or trade personal information.
+9. **Service providers.** A provider that will hold personal information for the Institute is approved by two officers, after checking where the data is stored and how access is controlled. The Institute keeps the list of providers.
+10. **AI tools.** No personal information is entered into an AI tool except as section 18.3 allows.
+11. **Security.** Each person has their own login, with multifactor authentication where offered. Access is limited to those who need it and is reviewed every quarter (risk 21).
+12. **Retention.** Each category has a deletion date in the retention policy (doc 15, section B). Attendance records are deleted [PERIOD] after the event. [DECISION REQUIRED] the period.
+13. **Access and correction.** Anyone may ask what the Institute holds about them and ask for it to be corrected. The Secretary replies within 30 days.
+14. **Breaches.** A suspected loss or exposure goes to the Chair the same day. The Chair contains it, keeps the evidence, and decides with counsel whether anyone must be notified. [LEGAL REVIEW] notification duties.
+15. **This repository.** No personal information goes in the public repository.
+
+**Public notice (short form, for the site and sign-up forms).** "ClearGlass Institute collects only the information it needs for the purpose stated on this form, uses it only for that purpose, never shares it with ClearGlass Inc. or anyone else for their own use, and deletes it on a set schedule. To see or correct what we hold about you, contact the Institute's privacy officer at [ADDRESS]."

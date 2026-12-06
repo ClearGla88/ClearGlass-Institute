@@ -1,5 +1,15 @@
 # ClearGlass Engineering and Marketing Agent Army
 
+## Media-literacy visual and connected library
+
+The repository includes the draft [How Reality Becomes Delusion infographic](site/media/how-reality-becomes-delusion.png), exported at 1200 × 675, and its [interactive text equivalent](website/public/briefings/how-reality-becomes-delusion.html). The Next.js resource hub links to the briefing.
+
+The [education library](site/index.html) connects the website's 11 curated education and governance resources through a searchable topic graph. Run `python3 scripts/verify_site.py` and `python3 -m http.server 3000 --directory site` from the repository root to review it locally. The commercial prototypes are maintained separately in the ClearGlass Inc. repository. Source status and operation appear in [Site operation](docs/SITE.md).
+
+The formation record remains the source for organizational status. The new visual and documentation were drafted with AI assistance. [Current transformation plan](docs/TRANSFORMATION-PLAN.md)
+
+## Planning package
+
 A deterministic, dependency-free planning control plane that routes software, operations, marketing, and revenue objectives across specialized agents while keeping external side effects behind explicit human approval.
 
 This package does **not** publish posts, send messages, spend money, deploy production systems, scrape platforms, or store credentials. It generates auditable execution plans for authorized operators and downstream tools.

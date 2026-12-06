@@ -1,0 +1,431 @@
+{
+  "assets": [
+    {
+      "id": "how-reality-becomes-delusion",
+      "title": "How Reality Becomes Delusion",
+      "originalName": "how-reality-becomes-delusion.png",
+      "filename": "how-reality-becomes-delusion.html",
+      "path": "sources/how-reality-becomes-delusion.html.txt",
+      "group": "ai-literacy",
+      "kind": "html",
+      "status": "Draft",
+      "summary": "A draft media-literacy illustration tracing an event through framing, fabrication, bias, and divergent narratives. Includes an interactive text equivalent. Its cumulative bars are conceptual.",
+      "related": [
+        "ai-systems-digital-risk-and-public-safety-a-practical-literacy-brief"
+      ],
+      "resourceType": "Briefing",
+      "topics": [
+        "AI Literacy",
+        "Digital Safety"
+      ],
+      "sourcePath": "site/media/how-reality-becomes-delusion.png",
+      "sourceAnchor": "",
+      "sourceSha256": "aba347e7bdca1627c6c6c59779f5c19155461f08e5c2f2fdc26083a40014f20a",
+      "payloadSha256": "51b8b91932b52fea23d95b88c7a52b4ac111f51b9ee259f7879620d84ee0e6fe",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/site/media/how-reality-becomes-delusion.png",
+      "resourceHref": "/briefings/how-reality-becomes-delusion.html",
+      "media": "media/how-reality-becomes-delusion.png",
+      "mediaSha256": "aba347e7bdca1627c6c6c59779f5c19155461f08e5c2f2fdc26083a40014f20a",
+      "publicationClass": "PUBLIC / MEDIA LITERACY"
+    },
+    {
+      "id": "ai-systems-digital-risk-and-public-safety-a-practical-literacy-brief",
+      "title": "AI Systems, Digital Risk, and Public Safety: A Practical Literacy Brief",
+      "originalName": "08_FIRST_PUBLIC_BRIEF_OUTLINE.md",
+      "filename": "ai-systems-digital-risk-and-public-safety-a-practical-literacy-brief.html",
+      "path": "references/ai-systems-digital-risk-and-public-safety-a-practical-literacy-brief.txt",
+      "group": "ai-literacy",
+      "kind": "reference",
+      "status": "In preparation",
+      "summary": "The first public brief: what AI systems do, where they fail, and what readers can do about it. Outline, learning outcomes and source checklist.",
+      "related": [
+        "how-reality-becomes-delusion"
+      ],
+      "resourceType": "Briefing",
+      "topics": [
+        "AI Literacy",
+        "Digital Safety"
+      ],
+      "sourcePath": "clearglass-institute/package/08_FIRST_PUBLIC_BRIEF_OUTLINE.md",
+      "sourceAnchor": "",
+      "sourceSha256": "efc1e134d841b817ec70db23466ec7828ecdcd7532996b7c981f1f41f6bebf8b",
+      "payloadSha256": "f3f5418d63f575b26ae83736868851170504bc4873f7711eeee12c6f85f2a617",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/08_FIRST_PUBLIC_BRIEF_OUTLINE.md"
+    },
+    {
+      "id": "ai-use-and-transparency-policy",
+      "title": "AI use and transparency policy",
+      "originalName": "18_FIRST_POLICY_DRAFTS.md#183-ai-use-and-transparency-policy",
+      "filename": "ai-use-and-transparency-policy.html",
+      "path": "references/ai-use-and-transparency-policy.txt",
+      "group": "ai-governance",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "A named human is responsible for every published sentence; no source, no sentence; teaching material stays defensive.",
+      "related": [],
+      "resourceType": "Framework",
+      "topics": [
+        "AI Governance"
+      ],
+      "sourcePath": "clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md",
+      "sourceAnchor": "183-ai-use-and-transparency-policy",
+      "sourceSha256": "94b39072458b04e0c876045a005213eae8a44fa47bcb1bcb6eef03d040891770",
+      "payloadSha256": "a3c1bd0b235bbfbabd110622c8a69d1504c04d801f7a33c5a4a75bffb51e8232",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md#183-ai-use-and-transparency-policy"
+    },
+    {
+      "id": "privacy-policy",
+      "title": "Privacy policy",
+      "originalName": "18_FIRST_POLICY_DRAFTS.md#181-privacy-policy",
+      "filename": "privacy-policy.html",
+      "path": "references/privacy-policy.txt",
+      "group": "privacy",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "Collect only what a stated purpose needs, use it only for that purpose, never share it with ClearGlass Inc., delete it on a schedule.",
+      "related": [],
+      "resourceType": "Template",
+      "topics": [
+        "Privacy",
+        "Nonprofit Operations"
+      ],
+      "sourcePath": "clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md",
+      "sourceAnchor": "181-privacy-policy",
+      "sourceSha256": "94b39072458b04e0c876045a005213eae8a44fa47bcb1bcb6eef03d040891770",
+      "payloadSha256": "79df82955c529c08cc4b7ed3f15620f46b3e85a58e38a74350e8025e08a052d8",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md#181-privacy-policy"
+    },
+    {
+      "id": "gift-acceptance-and-donation-policy",
+      "title": "Gift acceptance and donation policy",
+      "originalName": "18_FIRST_POLICY_DRAFTS.md#182-gift-acceptance-and-donation-policy",
+      "filename": "gift-acceptance-and-donation-policy.html",
+      "path": "references/gift-acceptance-and-donation-policy.txt",
+      "group": "nonprofit-operations",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "Which gifts are accepted or refused, how they are acknowledged, and how gifts from related parties are handled.",
+      "related": [
+        "conflict-of-interest-and-related-party-policy",
+        "banking-and-financial-controls",
+        "risk-and-compliance-register",
+        "go-no-go-validation-checklist",
+        "legal-source-register",
+        "formation-status-checker"
+      ],
+      "resourceType": "Template",
+      "topics": [
+        "Nonprofit Operations"
+      ],
+      "sourcePath": "clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md",
+      "sourceAnchor": "182-gift-acceptance-and-donation-policy",
+      "sourceSha256": "94b39072458b04e0c876045a005213eae8a44fa47bcb1bcb6eef03d040891770",
+      "payloadSha256": "ff922c31cc3cb528224b9d9913ca0f2a74d617eb71ef6286d570ecd9213ebabf",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md#182-gift-acceptance-and-donation-policy"
+    },
+    {
+      "id": "conflict-of-interest-and-related-party-policy",
+      "title": "Conflict-of-interest and related-party policy",
+      "originalName": "04_CONFLICT_AND_RELATED_PARTY_POLICY.md",
+      "filename": "conflict-of-interest-and-related-party-policy.html",
+      "path": "references/conflict-of-interest-and-related-party-policy.txt",
+      "group": "nonprofit-operations",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "Disclosure, recusal and fair-market rules for every dealing between the Institute and ClearGlass Inc.",
+      "related": [
+        "gift-acceptance-and-donation-policy",
+        "banking-and-financial-controls",
+        "risk-and-compliance-register",
+        "go-no-go-validation-checklist",
+        "legal-source-register",
+        "formation-status-checker"
+      ],
+      "resourceType": "Template",
+      "topics": [
+        "Nonprofit Operations",
+        "AI Governance"
+      ],
+      "sourcePath": "clearglass-institute/package/04_CONFLICT_AND_RELATED_PARTY_POLICY.md",
+      "sourceAnchor": "",
+      "sourceSha256": "e81acdc6d79948a6da5351f850f54b4fd9dc398e225071761d42a40bb5e66565",
+      "payloadSha256": "56537b0ea7e660a75ac3ecfb89dcb7e89ded570d9f94cbf3c99cee38ec451901",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/04_CONFLICT_AND_RELATED_PARTY_POLICY.md"
+    },
+    {
+      "id": "banking-and-financial-controls",
+      "title": "Banking and financial controls",
+      "originalName": "06_BANKING_AND_FINANCIAL_CONTROLS.md",
+      "filename": "banking-and-financial-controls.html",
+      "path": "references/banking-and-financial-controls.txt",
+      "group": "nonprofit-operations",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "Banking resolutions, dual authorization, expense rules and prohibited transactions for a small not-for-profit.",
+      "related": [
+        "gift-acceptance-and-donation-policy",
+        "conflict-of-interest-and-related-party-policy",
+        "risk-and-compliance-register",
+        "go-no-go-validation-checklist",
+        "legal-source-register",
+        "formation-status-checker"
+      ],
+      "resourceType": "Checklist",
+      "topics": [
+        "Nonprofit Operations"
+      ],
+      "sourcePath": "clearglass-institute/package/06_BANKING_AND_FINANCIAL_CONTROLS.md",
+      "sourceAnchor": "",
+      "sourceSha256": "40ce3459eafed6e8a9c8e4975ab1ce820633ebf1d29de7f54b56b1c3c99fb816",
+      "payloadSha256": "8d87c2207147d014dd3f04567616893a8efc92a74390ee89c653d94a7df89bd0",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/06_BANKING_AND_FINANCIAL_CONTROLS.md"
+    },
+    {
+      "id": "risk-and-compliance-register",
+      "title": "Risk and compliance register",
+      "originalName": "11_RISK_AND_COMPLIANCE_REGISTER.md",
+      "filename": "risk-and-compliance-register.html",
+      "path": "references/risk-and-compliance-register.txt",
+      "group": "nonprofit-operations",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "Risks across identity, formation, governance, filings, content and funding, each with mitigation and evidence.",
+      "related": [
+        "gift-acceptance-and-donation-policy",
+        "conflict-of-interest-and-related-party-policy",
+        "banking-and-financial-controls",
+        "go-no-go-validation-checklist",
+        "legal-source-register",
+        "formation-status-checker"
+      ],
+      "resourceType": "Framework",
+      "topics": [
+        "Nonprofit Operations"
+      ],
+      "sourcePath": "clearglass-institute/package/11_RISK_AND_COMPLIANCE_REGISTER.md",
+      "sourceAnchor": "",
+      "sourceSha256": "0ecffb472060003d3656a8f3f9832356dfdb50de15ae847c1fb9b9f098e391cf",
+      "payloadSha256": "b73554559805495b60a7611567a4e01be3bebfddbac4dfa9355de36a6e7f47fd",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/11_RISK_AND_COMPLIANCE_REGISTER.md"
+    },
+    {
+      "id": "go-no-go-validation-checklist",
+      "title": "Go / no-go validation checklist",
+      "originalName": "12_VALIDATION_CHECKLIST.md",
+      "filename": "go-no-go-validation-checklist.html",
+      "path": "references/go-no-go-validation-checklist.txt",
+      "group": "nonprofit-operations",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "The ten conditions that must be recorded before the Institute may describe itself as operating.",
+      "related": [
+        "gift-acceptance-and-donation-policy",
+        "conflict-of-interest-and-related-party-policy",
+        "banking-and-financial-controls",
+        "risk-and-compliance-register",
+        "legal-source-register",
+        "formation-status-checker"
+      ],
+      "resourceType": "Checklist",
+      "topics": [
+        "Nonprofit Operations"
+      ],
+      "sourcePath": "clearglass-institute/package/12_VALIDATION_CHECKLIST.md",
+      "sourceAnchor": "",
+      "sourceSha256": "650127eb7b3bb6ad32ef63efb538fecfc9e940c3970322889d539abb6b4950b0",
+      "payloadSha256": "e028b5d4ae4f31157a8e2f3a84c7388bd72e2783971ea4a32fafc1fc6fed2cb3",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/package/12_VALIDATION_CHECKLIST.md"
+    },
+    {
+      "id": "legal-source-register",
+      "title": "Legal source register",
+      "originalName": "LEGAL_VERIFICATION.md",
+      "filename": "legal-source-register.html",
+      "path": "references/legal-source-register.txt",
+      "group": "nonprofit-operations",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "How far each legal rule the package relies on was verified, from read on the official page to unverified.",
+      "related": [
+        "gift-acceptance-and-donation-policy",
+        "conflict-of-interest-and-related-party-policy",
+        "banking-and-financial-controls",
+        "risk-and-compliance-register",
+        "go-no-go-validation-checklist",
+        "formation-status-checker"
+      ],
+      "resourceType": "Research Note",
+      "topics": [
+        "Nonprofit Operations"
+      ],
+      "sourcePath": "clearglass-institute/LEGAL_VERIFICATION.md",
+      "sourceAnchor": "",
+      "sourceSha256": "2922e99ab488743501d28fe401c473596ba7d88be1a16c790589ab892c36b939",
+      "payloadSha256": "fa93c97e9dc84daa60c18bb44b292bb362bd98d08c517492a6a996a2f70bebc3",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/LEGAL_VERIFICATION.md"
+    },
+    {
+      "id": "formation-status-checker",
+      "title": "Formation status checker",
+      "originalName": "institute_kit.py",
+      "filename": "formation-status-checker.html",
+      "path": "references/formation-status-checker.txt",
+      "group": "nonprofit-operations",
+      "kind": "reference",
+      "status": "Draft",
+      "summary": "Open-source checker that refuses unsupported claims in the Institute's own documents and on this site.",
+      "related": [
+        "gift-acceptance-and-donation-policy",
+        "conflict-of-interest-and-related-party-policy",
+        "banking-and-financial-controls",
+        "risk-and-compliance-register",
+        "go-no-go-validation-checklist",
+        "legal-source-register"
+      ],
+      "resourceType": "Framework",
+      "topics": [
+        "Nonprofit Operations",
+        "AI Governance"
+      ],
+      "sourcePath": "clearglass-institute/tools/institute_kit.py",
+      "sourceAnchor": "",
+      "sourceSha256": "32d9466db56d8cd3075ffd61aab9a3af4699029d53e0c51b71c9eec6d49cb304",
+      "payloadSha256": "2f499f53c9de1598104f9f4561669a6d7b7133d2ce5e8480d0269c8dc3ac0523",
+      "sourceHref": "https://github.com/ClearGla88/ClearGlass-Institute/blob/main/clearglass-institute/tools/institute_kit.py"
+    }
+  ],
+  "groups": [
+    {
+      "id": "ai-literacy",
+      "label": "AI Literacy",
+      "color": "#6ed8ec"
+    },
+    {
+      "id": "ai-governance",
+      "label": "AI Governance",
+      "color": "#c3a2ff"
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy",
+      "color": "#80d9b4"
+    },
+    {
+      "id": "nonprofit-operations",
+      "label": "Nonprofit Operations",
+      "color": "#f6bf71"
+    }
+  ],
+  "connections": [
+    {
+      "from": "how-reality-becomes-delusion",
+      "to": "ai-systems-digital-risk-and-public-safety-a-practical-literacy-brief",
+      "type": "related"
+    },
+    {
+      "from": "gift-acceptance-and-donation-policy",
+      "to": "conflict-of-interest-and-related-party-policy",
+      "type": "related"
+    },
+    {
+      "from": "gift-acceptance-and-donation-policy",
+      "to": "banking-and-financial-controls",
+      "type": "related"
+    },
+    {
+      "from": "gift-acceptance-and-donation-policy",
+      "to": "risk-and-compliance-register",
+      "type": "related"
+    },
+    {
+      "from": "gift-acceptance-and-donation-policy",
+      "to": "go-no-go-validation-checklist",
+      "type": "related"
+    },
+    {
+      "from": "gift-acceptance-and-donation-policy",
+      "to": "legal-source-register",
+      "type": "related"
+    },
+    {
+      "from": "gift-acceptance-and-donation-policy",
+      "to": "formation-status-checker",
+      "type": "related"
+    },
+    {
+      "from": "conflict-of-interest-and-related-party-policy",
+      "to": "banking-and-financial-controls",
+      "type": "related"
+    },
+    {
+      "from": "conflict-of-interest-and-related-party-policy",
+      "to": "risk-and-compliance-register",
+      "type": "related"
+    },
+    {
+      "from": "conflict-of-interest-and-related-party-policy",
+      "to": "go-no-go-validation-checklist",
+      "type": "related"
+    },
+    {
+      "from": "conflict-of-interest-and-related-party-policy",
+      "to": "legal-source-register",
+      "type": "related"
+    },
+    {
+      "from": "conflict-of-interest-and-related-party-policy",
+      "to": "formation-status-checker",
+      "type": "related"
+    },
+    {
+      "from": "banking-and-financial-controls",
+      "to": "risk-and-compliance-register",
+      "type": "related"
+    },
+    {
+      "from": "banking-and-financial-controls",
+      "to": "go-no-go-validation-checklist",
+      "type": "related"
+    },
+    {
+      "from": "banking-and-financial-controls",
+      "to": "legal-source-register",
+      "type": "related"
+    },
+    {
+      "from": "banking-and-financial-controls",
+      "to": "formation-status-checker",
+      "type": "related"
+    },
+    {
+      "from": "risk-and-compliance-register",
+      "to": "go-no-go-validation-checklist",
+      "type": "related"
+    },
+    {
+      "from": "risk-and-compliance-register",
+      "to": "legal-source-register",
+      "type": "related"
+    },
+    {
+      "from": "risk-and-compliance-register",
+      "to": "formation-status-checker",
+      "type": "related"
+    },
+    {
+      "from": "go-no-go-validation-checklist",
+      "to": "legal-source-register",
+      "type": "related"
+    },
+    {
+      "from": "go-no-go-validation-checklist",
+      "to": "formation-status-checker",
+      "type": "related"
+    },
+    {
+      "from": "legal-source-register",
+      "to": "formation-status-checker",
+      "type": "related"
+    }
+  ]
+}

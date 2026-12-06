@@ -28,6 +28,15 @@ export function ResourceHub() {
 
   return (
     <div className="mt-10">
+      <p className="mb-5">
+        <a
+          href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/library/index.html`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-signal-300 hover:text-signal-200"
+        >
+          Explore these education resources in the topic map
+          <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+        </a>
+      </p>
       <div className="glass grid gap-4 p-4 sm:p-5 md:grid-cols-[1fr_auto] md:items-end">
         <div>
           <label htmlFor={searchId} className="label-mono text-subtle">
@@ -109,10 +118,10 @@ export function ResourceHub() {
               <h3 className="mt-3 text-lg font-semibold leading-snug text-text">{item.title}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{item.summary}</p>
               <a
-                href={repoFile(item.path, item.anchor)}
+                href={item.href ? `${process.env.NEXT_PUBLIC_BASE_PATH || ""}${item.href}` : repoFile(item.path, item.anchor)}
                 className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-signal-300 hover:text-signal-200"
               >
-                Read the {item.status === "Draft" ? "draft" : "outline"} on GitHub
+                {item.href ? "Open the draft briefing" : `Read the ${item.status === "Draft" ? "draft" : "outline"} on GitHub`}
                 <span className="sr-only">: {item.title}</span>
                 <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
               </a>

@@ -1,0 +1,29 @@
+AI use and transparency policy
+
+Status — Draft
+Resource type — Framework
+Topics — AI Governance
+Source — clearglass-institute/package/18_FIRST_POLICY_DRAFTS.md#183-ai-use-and-transparency-policy
+
+A named human is responsible for every published sentence; no source, no sentence; teaching material stays defensive.
+
+Public working material. Draft text and uncompleted decisions retain their original status.
+This reference is displayed as plain text and does not execute source code.
+
+---
+
+## 18.3 AI use and transparency policy
+
+**Adopted by the board on [DATE], resolution [NUMBER].**
+
+1. **Purpose.** The Institute teaches AI governance. Its own use of AI tools has to meet the standard it teaches.
+2. **A named human is responsible.** Every published sentence has a named human author, who is responsible for it whether or not a tool helped draft it (doc 8, risk 19).
+3. **No source, no sentence.** Every fact, figure, quotation and citation is checked against its source by the author, and by a second reader, before publication. A source a tool suggested is treated as unverified until a person has opened it.
+4. **Disclosure.** [DECISION REQUIRED] Whether drafting assistance is disclosed, and in what words (doc 13, C5). Until the board decides, each publication states it.
+5. **Allowed uses.** Drafting, summarizing, editing, translation and code, on material that contains no personal or confidential information.
+6. **Risk check before other uses.** Before any use that involves personal information, confidential information, or a decision about a person, the user writes down: the tool, the data, where the data goes, whether the provider keeps or trains on it, and who reviews the output. Two officers approve. No tool may make a decision about a person's access, eligibility, award or role (for example a scholarship, doc 14.4).
+7. **Personal information.** No personal information goes into an AI tool unless the provider's terms keep it confidential and do not use it for training, and the privacy officer approves (doc 18.1).
+8. **Accounts.** Tools are used under the Institute's own accounts, not personal or ClearGlass Inc. accounts, so that its records stay its own (risk 21).
+9. **Teaching material.** Material that demonstrates attacks or weaknesses stays defensive and contains no working instructions for harm (risk 17).
+10. **Errors.** A published error is corrected in place, with a dated note, and entered in the corrections log.
+11. **Review.** The board reviews this policy every year, and whenever the Institute starts a new kind of AI use.

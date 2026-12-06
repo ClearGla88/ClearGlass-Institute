@@ -186,6 +186,7 @@ export type Resource = {
   status: Status;
   path: string;
   anchor?: string;
+  href?: string;
 };
 
 // Every entry is a real file in the public repository, shown with its real status.
@@ -197,6 +198,15 @@ export const knowledge: { label: string; title: string; intro: string; disclaime
   disclaimer:
     "Educational resources are provided for general information and capacity-building purposes. They do not constitute legal, financial, cybersecurity, or professional advice.",
   items: [
+    {
+      title: "How Reality Becomes Delusion",
+      summary: "A draft media-literacy illustration tracing an event through framing, fabrication, bias, and divergent narratives. Includes an interactive text equivalent. Its cumulative bars are conceptual.",
+      type: "Briefing",
+      topics: ["AI Literacy", "Digital Safety"],
+      status: "Draft",
+      path: "site/media/how-reality-becomes-delusion.png",
+      href: "/briefings/how-reality-becomes-delusion.html",
+    },
     {
       title: "AI Systems, Digital Risk, and Public Safety: A Practical Literacy Brief",
       summary: "The first public brief: what AI systems do, where they fail, and what readers can do about it. Outline, learning outcomes and source checklist.",
