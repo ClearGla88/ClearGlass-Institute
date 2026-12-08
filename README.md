@@ -1,4 +1,4 @@
-# ClearGlass Engineering and Marketing Agent Army
+# ClearGlass Engineering
 
 ## Media-literacy visual and connected library
 
