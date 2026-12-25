@@ -17,6 +17,7 @@ Changes to how this repository works: its contents, checks and settings. Changes
 
 ### Changed
 
+- `.github/workflows/static.yml` and `jekyll-gh-pages.yml`, added through the GitHub web editor on 2026-12-22: actions pinned to full commit SHAs at the versions they already used, token permissions moved to the jobs that need them, and checkout no longer keeps the token, so the zizmor job passes again. All three Pages workflows still deploy on every push to `main`, and whichever finishes last is what the site shows [DECISION REQUIRED].
 - `README.md`, previously empty, now describes the Institute, what is true today, and how to run the checks (#3).
 - `.gitignore` gains Python, editor and local-secret patterns; the original C/C++ entries stay (#3).
 
