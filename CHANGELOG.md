@@ -6,6 +6,7 @@ Changes to how this repository works: its contents, checks and settings. Changes
 
 ### Added
 
+- `scripts/check_pages_publisher.py`, run in the zizmor CI job: it fails if any workflow other than `pages.yml` builds or deploys a GitHub Pages site.
 - `website/`: the Institute's public website (Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Lucide). Static export, not deployed. Status lines, disclaimers and the formation checklist are generated from `data/status.json`; `scripts/check_site.py` holds every page to the package's public-text rules in CI; `noindex` until the site is recorded as live.
 - CI job "Website (build and honesty check)", and Dependabot updates for the website's npm packages. The ruleset file now lists the new job as a required check.
 - The ClearGlass Institute founding package in `clearglass-institute/`, copied byte for byte from `ClearGla88/ClearGlass-Inc.` at `9ff9e51` (#2). Its README now describes its new home and the steps left in the move (#3).
@@ -17,9 +18,12 @@ Changes to how this repository works: its contents, checks and settings. Changes
 
 ### Changed
 
-- `.github/workflows/static.yml` and `jekyll-gh-pages.yml`, added through the GitHub web editor on 2026-12-22: actions pinned to full commit SHAs at the versions they already used, token permissions moved to the jobs that need them, and checkout no longer keeps the token, so the zizmor job passes again. All three Pages workflows still deploy on every push to `main`, and whichever finishes last is what the site shows [DECISION REQUIRED].
 - `README.md`, previously empty, now describes the Institute, what is true today, and how to run the checks (#3).
 - `.gitignore` gains Python, editor and local-secret patterns; the original C/C++ entries stay (#3).
+
+### Removed
+
+- `.github/workflows/static.yml` and `jekyll-gh-pages.yml`, added through the GitHub web editor on 2026-12-22. With `pages.yml`, three workflows published the site on every push to `main`, and whichever finished last was live. After the merge on 2026-12-25 that was `static.yml`, a raw upload of the whole repository, including the ten `.txt` files. `pages.yml` is now the only workflow that publishes; the owner approved the removal on 2026-12-27.
 
 ### Not changed
 
